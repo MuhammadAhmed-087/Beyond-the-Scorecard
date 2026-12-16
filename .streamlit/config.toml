@@ -1,0 +1,19 @@
+[theme]
+base = "light"
+primaryColor = "#00796d"
+backgroundColor = "#f3f6f7"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#143244"
+borderColor = "#dce5e8"
+baseRadius = "0.65rem"
+font = "sans-serif"
+
+[theme.sidebar]
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f0f4f5"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+address = "127.0.0.1"

@@ -1,0 +1,137 @@
+:root {
+  --ink: #143244;
+  --muted: #4e6674;
+  --green: #006e62;
+  --line: #dce5e8;
+  --mint: #e1f4ee;
+  --rail: 288px;
+  color: var(--ink);
+  background: #f3f6f7;
+  font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+}
+* {box-sizing: border-box}
+[hidden], .multi label[hidden], .mobile, #close, #show {display: none}
+body, h1, h2, h3, p {margin: 0}
+a {color: var(--green); text-underline-offset: 3px}
+button, input, select {font: inherit; color: inherit; accent-color: var(--green)}
+button, select, summary {cursor: pointer}
+button {border: 0; background: transparent; padding: 0}
+:focus-visible {outline: 3px solid #d37836; outline-offset: 2px}
+.skip {position: fixed; top: -5rem; z-index: 9; background: white; padding: 12px}
+.skip:focus {top: 0}
+aside {position: fixed; inset: 0 auto 0 0; overflow-y: auto; width: var(--rail); z-index: 5;
+  padding: 30px 20px; background: white; border-right: 1px solid var(--line); scrollbar-width: thin}
+.brand {display: flex; align-items: center; gap: 13px; font-size: 22px; font-weight: 750;
+  letter-spacing: -.7px; line-height: 1.08; margin: 0 6px 32px}
+.eyebrow {color: #527081; font-size: 11px; font-weight: 700; letter-spacing: 1.65px; text-transform: uppercase}
+nav {display: grid; gap: 3px; margin: 10px -5px 20px}
+nav a {display: flex; gap: 12px; align-items: center; padding: 10px; color: #426073;
+  text-decoration: none; border-radius: 8px; font-weight: 500; font-size: 14px}
+nav svg {flex: none}
+nav a:hover, .multi label:hover {background: #f1f6f6}
+nav a[aria-current] {color: #00685c; font-weight: 700; background: var(--mint)}
+.filter-heading, .resources {border-top: 1px solid var(--line); padding-top: 18px}
+.filter-heading, .resources a, .inline {display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap}
+.reset {color: var(--green); font-size: 13px; font-weight: 650}
+.reset:hover, .resources a:hover {text-decoration: underline}
+#filters {display: grid; gap: 13px; margin: 14px 0 22px}
+.label, .inline {font-size: 14px; font-weight: 600}
+.label {display: block; margin-bottom: 5px}
+select, input[type=search], .multi summary, .segments {border: 1px solid #cedde0; border-radius: 8px;
+  background: white; font-size: 14px}
+select, input[type=search], .multi summary {padding: 8px 10px; max-width: 100%}
+.multi summary {display: flex; justify-content: space-between; align-items: center;
+  list-style: none; color: var(--muted); gap: 6px}
+.multi summary::-webkit-details-marker {display: none}
+.multi summary::after {content: ""; width: 6px; height: 6px; border: solid #517282;
+  border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); margin: -4px 4px 0 0}
+.multi[open] summary {border-color: var(--green)}
+.multi .active {color: var(--green); background: #effaf6; font-weight: 600}
+.multi div {max-height: 210px; overflow: auto; margin-top: 5px; border: 1px solid var(--line);
+  border-radius: 8px; font-size: 14px}
+.multi input[type=search] {position: sticky; top: 0; width: 100%; border-width: 0 0 1px; border-radius: 0}
+.multi label, .check {display: flex; align-items: center; gap: 7px; padding: 6px}
+input[type=checkbox] {width: 16px; height: 16px; flex-shrink: 0}
+.years {display: flex; align-items: center; gap: 10px}
+.years select {flex: 1}
+.segments {display: flex; padding: 3px; width: fit-content; flex-wrap: wrap; gap: 2px}
+.segments button {padding: 5px 14px; font-weight: 550; border-radius: 5px; flex: auto}
+.segments button:hover {background: #f1f6f6}
+.segments button[aria-pressed=true], #csv, #show {background: var(--green); color: white}
+aside .segments {width: 100%}
+.resources {display: grid; gap: 12px}
+.resources a {text-decoration: none; font-size: 14px; font-weight: 550}
+.resources a span {font-size: 12px; color: var(--muted)}
+main {margin-left: var(--rail); padding: 30px clamp(18px,3vw,50px); max-width: 1550px; outline: none}
+header {position: relative; isolation: isolate; border-radius: 17px; padding: 26px 33px;
+  background: #10384a; overflow: hidden; color: white}
+header:after {content: ""; position: absolute; z-index: -1; width: 370px; height: 270px;
+  right: 0; top: -90px; border: 1px solid #478183; border-radius: 50%; transform: rotate(-29deg);
+  box-shadow: 0 0 0 30px #10384a, 0 0 0 31px #305d6a, 0 0 0 68px #10384a, 0 0 0 69px #274f5e}
+.pitch {position: absolute; right: 117px; top: 18px; height: 52px; width: 142px; border: 1px solid #6aa9a3;
+  transform: rotate(-29deg); z-index: -1; background: #21545b}
+.pitch:after {content: ""; position: absolute; inset: -8px 12px; border-inline: 2px solid #86b3ae}
+.pitch:before {content: ""; position: absolute; right: 0; bottom: -24px; width: 14px; height: 14px;
+  border-radius: 50%; background: #ff8d5c}
+header .eyebrow {color: #9fe2d1}
+h1 {font-size: clamp(25px,2.5vw,40px); line-height: 1.15; letter-spacing: -1.1px; margin-top: 7px}
+#stats {display: grid; grid-template-columns: repeat(5,1fr); gap: 12px; margin-top: 16px}
+#stats div, section, #coverage, #status {background: white; border: 1px solid var(--line);
+  border-radius: 14px; padding: 16px 18px}
+#stats span {font-size: 14px; color: var(--muted)}
+#stats strong {display: block; font-size: clamp(23px,2.1vw,33px); line-height: 1.2;
+  letter-spacing: -.8px; margin-top: 5px; font-weight: 675}
+section, #coverage {margin-top: 18px; padding: 23px 26px}
+section h2 {font-size: 21px; letter-spacing: -.45px; line-height: 1.35; display: flex; gap: 12px; margin-bottom: 14px}
+section h2 b {color: var(--green); background: var(--mint); border-radius: 6px; padding: 5px 8px;
+  font-size: 13px; align-self: flex-start; letter-spacing: 0}
+section h3 {margin: 24px 0 8px}
+section p, #coverage p, footer {color: var(--muted); font-size: 14px; margin: 12px 0 0}
+section .multi {max-width: 360px}
+section .inline {width: fit-content; gap: 12px; margin: 12px 0}
+.chart {margin: 14px 0 6px; min-width: 0}
+.scroll {overflow-x: auto}
+.notice {padding: 16px; border-radius: 10px; background: #edf6f7; color: #32586a}
+table {width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums}
+th, td {padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap}
+th {background: #eff6f5}
+td:first-child, th:first-child {text-align: left}
+#coverage summary {font-weight: 650}
+#csv, #show {padding: 10px 16px; border-radius: 8px; font-weight: 600; font-size: 14px}
+#csv {margin: 16px 12px 0 0}
+footer {text-align: center; padding: 18px 0}
+@media(max-width: 1250px) {
+  .pitch, header:after {display:none}
+  #stats div {padding: 12px}
+  #stats {gap: 8px}
+}
+@media(max-width: 1040px) {
+  #stats {grid-template-columns: repeat(auto-fit,minmax(115px,1fr))}
+}
+@media(max-width: 900px) {
+  aside {display: none; width: min(340px,92vw); padding-top: 22px}
+  body.open {overflow: hidden}
+  .open aside {display: block}
+  #scrim {position: fixed; inset: 0; background: #10283770; z-index: 4}
+  #close {display: block; margin-left: auto; padding: 5px 10px; font-size: 25px}
+  .mobile {display: flex; align-items: center; justify-content: space-between; background: white;
+    position: sticky; top: 0; z-index: 3; padding: 12px 18px; border-bottom: 1px solid var(--line); font-weight: 650}
+  #show {display: block; margin-bottom: 20px; width: 100%}
+  main {margin: 0 auto; padding: 15px}
+  section, #coverage {padding: 16px}
+  header {padding: 22px}
+  section h2 {font-size: 18px; gap: 8px}
+}
+@media(max-width: 610px) {
+  main {padding: 10px}
+  .eyebrow {font-size: 10px; letter-spacing: 1.25px}
+  #stats {grid-template-columns: repeat(6,1fr); margin-top: 10px}
+  #stats div {grid-column: span 2; padding: 10px}
+  #stats div:nth-child(n+4) {grid-column: span 3}
+  #stats span {font-size: 12px}
+  #stats strong {font-size: 21px}
+  .segments button {padding: 6px 10px}
+  section {padding: 14px 11px; margin-top: 12px}
+  .chart {margin-inline: -6px}
+  header {padding: 20px 16px}
+}

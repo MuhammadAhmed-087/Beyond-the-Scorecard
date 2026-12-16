@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10384a">
+  <meta name="description" content="Explore batting, bowling, pressure and tournament performance in 3,439 men's ODI and T20I matches across nine international teams.">
+  <title>Beyond the Scoreboard · International cricket</title>
+  <link rel="icon" href="ball.svg">
+  <link rel="stylesheet" href="site.css">
+  <link rel="preload" href="data.json" as="fetch" crossorigin>
+  <script defer src="plotly.min.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to analysis</a>
+  <div class="mobile">
+    <button id="menu" aria-controls="sidebar" aria-expanded="false">☰ &nbsp; Menu &amp; filters</button>
+    <img src="ball.svg" width="30" height="30" alt="">
+  </div>
+  <div id="scrim" hidden></div>
+  <aside id="sidebar" aria-label="Analysis and filters">
+    <div class="brand">
+      <img src="ball.svg" width="43" height="43" alt="">
+      <span>Beyond the<br>Scoreboard</span>
+      <button id="close" aria-label="Close menu">×</button>
+    </div>
+    <h2 class="eyebrow">Analysis</h2>
+    <nav aria-label="Analysis sections"></nav>
+    <div class="filter-heading">
+      <h2 class="eyebrow">Match filters</h2>
+      <button class="reset" type="button">Reset filters</button>
+    </div>
+    <div id="filters"></div>
+    <button id="show">Show results</button>
+    <div class="resources">
+      <h2 class="eyebrow">Project</h2>
+      <a href="Beyond%20the%20Scoreboard.pdf" target="_blank" rel="noopener">Read report <span>PDF ↗</span></a>
+      <a href="Beyond%20the%20Scoreboard.pptx" download>Download slides <span>PPTX ↓</span></a>
+      <a href="https://github.com/MuhammadAhmed-087/Beyond-the-Scorecard">View source <span>GitHub ↗</span></a>
+    </div>
+  </aside>
+  <main id="content" tabindex="-1">
+    <div id="status" role="status">Loading cricket data…</div>
+    <noscript>Enable JavaScript to use the interactive dashboard, or <a href="Beyond%20the%20Scoreboard.pdf">read the PDF report</a>.</noscript>
+    <header hidden>
+      <div class="pitch"></div>
+      <div class="eyebrow"></div>
+      <h1></h1>
+    </header>
+    <div id="stats" aria-live="polite"></div>
+    <div id="analysis"></div>
+    <details id="coverage" hidden>
+      <summary>Coverage and calculations</summary>
+      <p id="sample"></p>
+      <p>Each selected team contributes one appearance per match. The win rate uses decided appearances, including tie-break winners. Match totals count each fixture once. Runs per over pool legal balls and exclude super overs.</p>
+      <p>Archive coverage varies by year and omits some fixtures involving Afghanistan. Ireland counts as a Full Member from 22 June 2017. ICC World XI has no membership category. An asterisk marks fewer than 10 observations. Intervals use the 95% Wilson method.</p>
+      <button id="csv">Download selected team appearances (CSV)</button>
+      <a href="https://github.com/MuhammadAhmed-087/Beyond-the-Scorecard/blob/main/DATA_DICTIONARY.md">Data dictionary ↗</a>
+    </details>
+    <footer>Men’s international cricket &nbsp; · &nbsp; Data from <a href="https://cricsheet.org/downloads/">Cricsheet</a> under <a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution 1.0</a></footer>
+  </main>
+</body>
+</html>

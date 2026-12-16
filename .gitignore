@@ -1,0 +1,22 @@
+.venv/
+__pycache__/
+*.zip
+*.log
+.qodo/
+.ruff_cache/
+.streamlit/secrets.toml
+.env*
+*.docx
+/people.csv
+/venues.csv
+/Beyond the Scoreboard.pdf
+/Beyond the Scoreboard.pptx
+/data/*
+!/data/audit.json
+!/data/coverage.csv
+!/data/editions.csv
+!/data/team_coverage.csv
+!/data/team_matches.parquet
+!/data/phases.parquet
+!/data/recovery.parquet
+!/data/streaks.parquet

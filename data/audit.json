@@ -1,0 +1,35 @@
+{
+  "odis_male_json.zip": {
+    "source": 2630,
+    "retained": 2179,
+    "duplicates": 0,
+    "file_modified": "2026-12-06T20:45:07.234858",
+    "sha256": "69d844ee285adcad396cc8ff44802444f3858c2f37ffbee9d0bbccc75eb87b14"
+  },
+  "t20s_male_json.zip": {
+    "source": 3661,
+    "retained": 1260,
+    "duplicates": 0,
+    "file_modified": "2026-12-06T20:45:41.505478",
+    "sha256": "c1643f6b26ddc6b831d72020abe63705b0ad4d7d43eefccccfe2107e23d73d3e"
+  },
+  "matches": 3439,
+  "team_matches": 6152,
+  "innings": 6830,
+  "deliveries": 1443892,
+  "super_overs": 38,
+  "unmatched_registry_ids": 0,
+  "missing_venue_ids": 0,
+  "missing_event": 72,
+  "missing_city": 360,
+  "missing_target": 18,
+  "unknown_opponents": [
+    "ICC World XI"
+  ],
+  "overs_conflict": 5,
+  "revised_method": 245,
+  "shortened": 345,
+  "no_winner": 140,
+  "missing_stage_in_scope": 0,
+  "source_reconciliations": 6830
+}

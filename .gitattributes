@@ -1,0 +1,6 @@
+* text=auto
+*.parquet binary
+*.pptx binary
+*.pdf binary
+docs/plotly.min.js -text linguist-vendored
+docs/data.json -text linguist-generated
