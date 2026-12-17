@@ -3,7 +3,7 @@ import * as m from "./metrics.js";
 const sections = [
   ["competition", "Global competition", "M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20"],
   ["batting", "Batting identity", "M3 3v18h18M7 16v-5m5 5V6m5 10V9"],
-  ["pressure", "Pressure & recovery", "M2 12h5l3-9 4 18 3-9h5"],
+  ["pressure", "Pressure & chases", "M2 12h5l3-9 4 18 3-9h5"],
   ["bowling", "Bowling & tactics", "M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20m0-5a5 5 0 1 1 0-10 5 5 0 1 1 0 10m0-5h.1"],
   ["adaptation", "Adaptability & evolution", "M2 18l7-7 4 4 9-10m-7 0h7v7"],
   ["tournaments", "Tournament performance", "M7 3h10v6a5 5 0 0 1-10 0zM7 5H3a6 6 0 0 0 5 6m9-6h4a6 6 0 0 1-5 6m-4 3v6m-5 1h10"]
@@ -41,7 +41,7 @@ function menu(open) {
 function reset() {
   state = {
     format: "Both", start: years[0], end: years.at(-1), detail: "ODI",
-    team: [], opponent: [], category: [], venue: [], tournament: [], edition: [],
+    team: [], opponent: [], venue: [], tournament: [], edition: [],
     window: "5-year rolling", approach: "strike", era: "All years",
     phase: "All", phaseMetric: "run_rate", order: "Both innings", radar: null,
     evolution: "boundary", paired: false, strong: false, stage: "Both"
@@ -68,9 +68,16 @@ function segments(parent, key, title, options, names = {}) {
 function select(parent, key, title, options) {
   const field = el(parent, "select");
   field.setAttribute("aria-label", title);
+  const yearField = key === "start" || key === "end";
+  if (yearField) field.add(new Option("Select all years", "all"));
   for (const option of options) field.add(new Option(option, option, false, option === state[key]));
   field.onchange = () => {
-    if (key === "start" || key === "end") {
+    if (yearField && field.value === "all") {
+      state.start = years[0];
+      state.end = years.at(-1);
+      $("#start").value = state.start;
+      $("#end").value = state.end;
+    } else if (yearField) {
       state[key] = Number(field.value);
       if (state.start > state.end) {
         const other = key === "start" ? "end" : "start";
@@ -89,6 +96,7 @@ function multi(parent, key, title, placeholder, options) {
   const details = el(block, "details", null, "multi");
   const summary = el(details, "summary");
   const list = el(details, "div");
+  const choices = [];
   function update() {
     const selection = state[key];
     summary.textContent = selection.length === 0 ? placeholder : selection.length === 1 ?
@@ -103,23 +111,45 @@ function multi(parent, key, title, placeholder, options) {
     search.placeholder = `Find ${title.toLowerCase()}`;
     search.setAttribute("aria-label", search.placeholder);
     search.oninput = () => {
-      for (const item of list.querySelectorAll("label"))
+      for (const {item} of choices)
         item.hidden = !item.textContent.toLowerCase().includes(search.value.toLowerCase());
+      updateBulk();
     };
   }
+  const bulk = el(list, "button", "Select all", "bulk");
+  bulk.type = "button";
+  function updateBulk() {
+    const visible = choices.filter(choice => !choice.item.hidden);
+    const allChecked = visible.length > 0 && visible.every(choice => choice.checkbox.checked);
+    const action = allChecked ? "Clear" : "Select";
+    bulk.textContent = action + (visible.length === choices.length ? " all" : " matches");
+    bulk.disabled = !visible.length;
+  }
+  bulk.onclick = () => {
+    const visible = choices.filter(choice => !choice.item.hidden);
+    const select = visible.some(choice => !choice.checkbox.checked);
+    for (const choice of visible) choice.checkbox.checked = select;
+    state[key] = choices.filter(choice => choice.checkbox.checked).map(choice => choice.option);
+    update();
+    updateBulk();
+    render();
+  };
   for (const option of options) {
     const item = el(list, "label");
     const checkbox = el(item, "input");
     checkbox.type = "checkbox";
     checkbox.checked = state[key].includes(option);
     item.append(option);
+    choices.push({item, checkbox, option});
     checkbox.onchange = () => {
       state[key] = checkbox.checked ? [...state[key], option] : state[key].filter(x => x !== option);
       update();
+      updateBulk();
       render();
     };
   }
   update();
+  updateBulk();
 }
 
 function toggle(parent, key, title) {
@@ -137,7 +167,8 @@ function filters() {
   const format = el(area, "div");
   el(format, "span", "Format", "label");
   segments(format, "format", "Format", ["Both", "ODI", "T20I"]);
-  multi(area, "team", "Team", "All nine teams", teams(full));
+  const names = teams(full);
+  multi(area, "team", "Team", `All ${names.length} teams`, names);
   const dates = el(area, "div");
   el(dates, "span", "Year", "label");
   const range = el(dates, "div", null, "years");
@@ -145,7 +176,6 @@ function filters() {
   range.append("to");
   select(range, "end", "Last year", years);
   multi(area, "opponent", "Opponent", "Any opponent", m.unique(full, "opponent"));
-  multi(area, "category", "Opponent category", "All categories", m.unique(full, "category"));
   multi(area, "venue", "Venue", "All grounds", m.unique(full, "venue"));
   if (page === 5) {
     const games = full.filter(r => stages.includes(r.stage));
@@ -155,7 +185,7 @@ function filters() {
 }
 
 function filtered() {
-  const keys = ["team", "opponent", "category", "venue"];
+  const keys = ["team", "opponent", "venue"];
   if (page === 5) keys.push("tournament", "edition");
   return full.filter(r => (page !== 5 || stages.includes(r.stage)) &&
     (state.format === "Both" || r.format === state.format) && r.year >= state.start && r.year <= state.end &&
@@ -271,12 +301,10 @@ function competition() {
   panel(1);
   segments(pagePanel, "window", "Time window", ["5-year rolling", "Annual"]);
   const associates = m.decided(by(rows, "category", "Associate"));
-  const summaries = [];
   const trend = m.unique(associates, "format").map(fmt => {
     const sample = by(associates, "format", fmt);
     const yearList = m.unique(sample, "year");
     const points = [];
-    summaries.push(`${fmt} · ${label(m.rates(sample, true))}`);
     for (let year = yearList[0]; year <= yearList.at(-1); year++) {
       const start = Math.max(year - (state.window === "Annual" ? 0 : 4), rows[0].year);
       const d = m.rates(sample.filter(r => r.year >= start && r.year <= year), true);
@@ -284,18 +312,19 @@ function competition() {
     }
     return line(fmt, points.map(d => d.year), points.map(d => d.rate), points.map(d => d.tip));
   });
+  // Leave room below zero for markers, even when every win rate is zero.
+  const peak = Math.max(10, ...trend.flatMap(trace => trace.y));
   plot(trend, state.window === "Annual" ? "Year" : "Window ending in", "Associate win rate", {
     height: 320, xaxis: {tickformat: "d", dtick: narrow.matches ? 4 : 2},
-    yaxis: {rangemode: "tozero", ticksuffix: "%"}
+    yaxis: {range: [-0.1 * peak, 1.1 * peak], ticksuffix: "%", zeroline: true, zerolinecolor: "#c5d5dc"}
   });
-  if (summaries.length) note(`Associate wins in decided matches · ${summaries.join("   •   ")}. Each point uses the available years in its window.`);
 
   panel(2);
   const [single, fmt] = detail();
   note(`${fmt} · Counts show decided matches. Lines show 95% Wilson intervals. An asterisk marks fewer than 10 matches.`);
   const sample = by(associates, "format", fmt);
   const losses = teams(sample).map(team => ({team, ...m.rates(by(sample, "team", team), true)}))
-    .sort((a, b) => (b.n < 10 ? -1 : b.rate) - (a.n < 10 ? -1 : a.rate));
+    .sort((a, b) => b.rate - a.rate || a.team.localeCompare(b.team));
   plot(losses.length ? [{
     type: "bar", orientation: "h", x: losses.map(d => d.rate),
     y: losses.map(d => `${d.team} · ${d.n}${d.n < 10 ? "*" : ""}`),
@@ -313,15 +342,18 @@ function competition() {
   select(el(pagePanel, "div", "Five-year era", "inline"), "era", "Five-year era", eras);
   const selected = state.era === eras[0] ? single : by(single, "era", state.era);
   const series = [];
-  for (const category of ["Focus nine", "Other Full Member", "Associate"]) {
+  for (const category of ["Full Member", "Associate"]) {
     const games = by(selected, "category", category).filter(r => r.balls > 0);
     if (!games.length) continue;
     const names = teams(games);
     const measures = names.map(team => m.scoring(by(games, "team", team)));
-    series.push(bar(category, names, measures.map(d => d[state.approach]),
+    series.push(bar(category + "s", names, measures.map(d => d[state.approach]),
       measures.map(d => `${fixed(d[state.approach], 2)} · ${d.n} innings<br>${number(d.balls)} legal balls · ${number(d.runs)} batter runs`)));
   }
-  plot(series, "", data.measures[state.approach], {height: 370});
+  plot(series, "", data.measures[state.approach], {
+    height: narrow.matches ? 415 : 370,
+    xaxis: {categoryorder: "category ascending", tickangle: narrow.matches ? -55 : "auto"}
+  });
   note(`${fmt} · Opponents are classified by membership on match day. Boundary share uses batter runs. Dot rate uses legal balls with zero team runs.`);
 }
 
@@ -340,7 +372,7 @@ function dots(results, defense) {
 function batting() {
   panel(4);
   const [single, fmt] = detail();
-  note(`${fmt} · Further left means more consistent. Dotted lines mark the nine-team means. Minimum 10 innings.`);
+  note(`${fmt} · Further left means more consistent. Dotted lines mark the ${teams(full).length}-team means. Minimum 10 innings.`);
   const ref = m.identity(by(full, "format", fmt));
   const x = m.sum(ref, "std") / ref.length, y = m.sum(ref, "mean") / ref.length;
   const guide = {type: "line", line: {color: "#849ba8", dash: "dot"}, layer: "below"};
@@ -351,16 +383,13 @@ function batting() {
     ]
   });
 
-  panel(6);
-  note(`${fmt} · Batting positions follow first appearance at either end. Shares exclude extras.`);
-  const results = [];
-  for (const team of teams(single)) {
-    for (const won of [true, false]) {
-      const matches = m.decided(single).filter(r => r.team === team && r.won === won && r.batter_runs > 0);
-      if (matches.length) results.push({name: `${team} · ${won ? "Win" : "Loss"}`,
-        runs: m.sum(matches, "batter_runs"), matches});
-    }
-  }
+  panel(5);
+  note(`${fmt} · Wins only. Batting positions follow first appearance at either end. Shares exclude extras.`);
+  const wins = m.group(single.filter(r => r.decided && r.won && r.batter_runs > 0), "team");
+  const results = Object.entries(wins).map(([name, matches]) => {
+    const runs = m.sum(matches, "batter_runs");
+    return {name, matches, runs, topShare: m.percent(m.sum(matches, "top"), runs)};
+  }).sort((a, b) => b.topShare - a.topShare || a.name.localeCompare(b.name));
   const series = [["top", "Top 3", navy], ["middle", "4–7", teal], ["lower", "8–11", "#e58a4e"]]
     .map(([key, name, color]) => ({
       type: "bar", orientation: "h", name, marker: {color}, y: results.map(r => r.name),
@@ -371,31 +400,14 @@ function batting() {
     }));
   plot(results.length ? series : [], "Share of batter runs", "", {
     height: Math.max(300, results.length * 28 + 100), barmode: "stack",
+    legend: {orientation: "h", y: 1.04, yanchor: "bottom", traceorder: "normal"},
     uniformtext: {minsize: 10, mode: "hide"}, xaxis: {range: [0, 100], ticksuffix: "%"},
     yaxis: {autorange: "reversed", showgrid: false}
   });
 }
 
 function pressure() {
-  panel(5);
-  const [single, fmt] = detail();
-  note(`${fmt} · First loss of three wickets within ${fmt === "ODI" ? 18 : 12} legal balls. Each point uses innings still in progress.`);
-  const series = [];
-  for (const team of teams(single)) {
-    const games = by(single, "team", team);
-    const starts = games.filter(r => r.collapse).length;
-    const grouped = m.group(games.flatMap(r => r.recovery), "ball");
-    if (!Object.keys(grouped).length) continue;
-    const points = Object.values(grouped);
-    series.push(line(team, points.map(p => p[0].ball), points.map(p => m.sum(p, "added") / p.length),
-      points.map(p => `Ball ${p[0].ball} · ${fixed(m.sum(p, "added") / p.length)} runs<br>` +
-        `${fixed(m.sum(p, "lost") / p.length, 2)} more wickets · ${p.length}/${starts} innings`)));
-  }
-  plot(series, "Legal balls since the third wicket", "Mean runs added", {height: narrow.matches ? 480 : 405});
-  const starts = single.filter(r => r.collapse);
-  if (starts.length) note(`${number(starts.length)} collapses · ${number(starts.filter(r => r.recovery.some(d => d.ball === 30)).length)} innings reached ball 30.`);
-
-  panel(7);
+  panel(6);
   segments(pagePanel, "phase", "Innings phase", ["All", ...data.phaseNames]);
   const lines = [];
   for (const fmt of m.unique(rows, "format")) {
@@ -413,7 +425,8 @@ function pressure() {
   });
   note("Wicket on the next legal delivery. Any scoring ball resets the streak, including wides and no-balls. Lines show 95% Wilson intervals.");
 
-  panel(8);
+  panel(7);
+  const [single, fmt] = detail();
   const n = single.filter(r => r.required_rate != null).length;
   note(`${fmt} · Win rate after over ${fmt === "ODI" ? 40 : 15} in ${number(n)} ongoing chases. Darker cells indicate more wins. An asterisk marks fewer than 10 chases.`);
   const grid = m.chase(single);
@@ -430,14 +443,14 @@ function pressure() {
 }
 
 function bowling() {
-  panel(9);
+  panel(8);
   const [single, fmt] = detail();
   note(`${fmt} · Bubble area represents decided defenses. The benchmark is the five-year format mean at that ground when at least 20 games are available, otherwise the format and era mean. Minimum 10 defenses.`);
   plot(dots(m.defenses(single), true), "Mean runs relative to benchmark", "Successful defenses", {
     height: narrow.matches ? 500 : 420, yaxis: {rangemode: "tozero", ticksuffix: "%"}
   });
 
-  panel(12);
+  panel(9);
   segments(pagePanel, "phaseMetric", "Measure", ["run_rate", "wicket_rate", "dot"], data.measures);
   const order = ["Both innings", "First", "Second"];
   segments(el(pagePanel, "div", "Innings", "inline"), "order", "Innings", order);
@@ -489,7 +502,7 @@ function adaptation() {
     plot(series, "", "", {height: narrow.matches ? 395 : 470,
       polar: {radialaxis: {rangemode: "tozero", angle: 90}, angularaxis: {direction: "clockwise"}},
       margin: {t: 60, l: 74, r: 74, b: 30}, legend: {orientation: "h", y: 1.1, yanchor: "bottom"}});
-    note("100 marks the nine-team mean for each format. Higher scores mean faster batting, fewer runs conceded per over or a higher win rate. Minimum 10 decisions per format.");
+    note(`100 marks the ${teams(full).length}-team mean for each format. Higher scores mean faster batting, fewer runs conceded per over or a higher win rate. Minimum 10 decisions per format.`);
   }
 
   panel(11);
@@ -508,7 +521,7 @@ function adaptation() {
 }
 
 function tournaments() {
-  panel(13);
+  panel(12);
   const [single, fmt] = detail();
   toggle(pagePanel, "paired", "Compare only editions where the team played both stages");
   toggle(pagePanel, "strong", "Limit to opponents who won at least half their recent games");
@@ -552,12 +565,15 @@ function tournaments() {
 }
 
 function render() {
+  const main = $("#content");
   const container = $("#analysis");
   const focusable = "button, input, select, summary";
   const active = [...container.querySelectorAll(focusable)].indexOf(document.activeElement);
   const radar = $("#q10 details");
   const keepOpen = radar?.open;
   const scroll = radar?.querySelector("div").scrollTop;
+  // Keep the page scrollable while Plotly removes and rebuilds the charts.
+  main.style.minHeight = `${main.getBoundingClientRect().height}px`;
   for (const div of container.querySelectorAll(".chart")) Plotly.purge(div);
   container.replaceChildren();
   rows = filtered();
@@ -573,6 +589,7 @@ function render() {
     $("#q10 details div").scrollTop = scroll;
   }
   if (active >= 0) container.querySelectorAll(focusable)[active]?.focus({preventScroll: true});
+  main.style.minHeight = "";
 }
 
 function navigate() {

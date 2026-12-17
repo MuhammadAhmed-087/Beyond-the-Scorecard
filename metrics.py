@@ -10,18 +10,19 @@ COLORS = {
     "T20I": "#d35830",
     "Win": "#00796d",
     "Loss": "#d35830",
-    "Focus nine": "#254e71",
-    "Other Full Member": "#0d9488",
-    "Associate": "#db702e",
+    "Full Members": "#254e71",
+    "Associates": "#db702e",
     "Australia": "#b87500",
     "Bangladesh": "#00865e",
     "England": "#cb3547",
     "India": "#1567cd",
+    "Ireland": "#3185a8",
     "New Zealand": "#273443",
     "Pakistan": "#498522",
     "South Africa": "#007b8a",
     "Sri Lanka": "#7052b8",
     "West Indies": "#9d3a76",
+    "Zimbabwe": "#b14b13",
 }
 BATTING = ["runs", "balls", "batter_runs", "boundary_runs", "dots", "faced"]
 RR_BINS = ["<4", "4–<6", "6–<8", "8–<10", "10–<12", "12–<14", "14+"]
@@ -82,22 +83,13 @@ def identity(rows):
 
 
 def dependency(rows):
-    d = rows[rows.decided & (rows.batter_runs > 0)].copy()
-    d["outcome"] = np.where(d.won, "Win", "Loss")
-    g = d.groupby(["team", "outcome"])
+    wins = rows[rows.decided & rows.won & (rows.batter_runs > 0)]
+    g = wins.groupby("team")
     out = g[["top", "middle", "lower", "batter_runs"]].sum()
     out["n"] = g.size()
     for position in ("top", "middle", "lower"):
         out[position] = percent(out[position], out.batter_runs)
-    return out.reset_index().sort_values(["team", "outcome"], ascending=[True, False])
-
-
-def recoveries(rows):
-    counts = rows[rows.collapse.eq(True)].groupby("team").size()
-    g = linked(rows, "recovery").groupby(["team", "ball"])
-    out = g.agg(added=("added", "mean"), lost=("lost", "mean"), n=("added", "size")).reset_index()
-    out["starts"] = out.team.map(counts)
-    return out
+    return out.reset_index().sort_values(["top", "team"], ascending=[False, True])
 
 
 def pressure(rows, phase="All"):

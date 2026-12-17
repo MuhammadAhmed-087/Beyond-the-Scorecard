@@ -12,6 +12,7 @@ ODI,2003,Pakistan,27,26,16
 ODI,2003,South Africa,17,15,9
 ODI,2003,Sri Lanka,22,21,9
 ODI,2003,West Indies,14,13,7
+ODI,2003,Zimbabwe,21,19,7
 ODI,2004,Australia,22,20,16
 ODI,2004,Bangladesh,10,10,0
 ODI,2004,England,16,15,9
@@ -21,7 +22,8 @@ ODI,2004,Pakistan,16,16,9
 ODI,2004,South Africa,7,6,1
 ODI,2004,Sri Lanka,16,16,11
 ODI,2004,West Indies,16,14,11
-ODI,2005,Australia,17,14,12
+ODI,2004,Zimbabwe,19,18,1
+ODI,2005,Australia,15,12,10
 ODI,2005,Bangladesh,8,8,2
 ODI,2005,England,16,12,5
 ODI,2005,India,16,16,10
@@ -30,6 +32,7 @@ ODI,2005,Pakistan,14,14,9
 ODI,2005,South Africa,18,15,13
 ODI,2005,Sri Lanka,10,10,3
 ODI,2005,West Indies,11,10,1
+ODI,2005,Zimbabwe,8,8,1
 ODI,2006,Australia,27,26,18
 ODI,2006,Bangladesh,17,17,10
 ODI,2006,England,19,18,5
@@ -39,6 +42,7 @@ ODI,2006,Pakistan,22,20,10
 ODI,2006,South Africa,24,24,15
 ODI,2006,Sri Lanka,31,29,16
 ODI,2006,West Indies,30,29,17
+ODI,2006,Zimbabwe,16,15,0
 ODI,2007,Australia,34,32,24
 ODI,2007,Bangladesh,17,17,3
 ODI,2007,England,33,33,17
@@ -48,6 +52,7 @@ ODI,2007,Pakistan,18,17,6
 ODI,2007,South Africa,30,29,19
 ODI,2007,Sri Lanka,24,23,15
 ODI,2007,West Indies,18,17,9
+ODI,2007,Zimbabwe,9,8,1
 ODI,2008,Australia,18,17,13
 ODI,2008,Bangladesh,19,19,1
 ODI,2008,England,20,17,6
@@ -57,6 +62,7 @@ ODI,2008,Pakistan,20,20,17
 ODI,2008,South Africa,15,14,10
 ODI,2008,Sri Lanka,25,23,12
 ODI,2008,West Indies,16,14,2
+ODI,2008,Zimbabwe,10,10,1
 ODI,2009,Australia,38,36,22
 ODI,2009,Bangladesh,16,16,13
 ODI,2009,England,22,22,11
@@ -66,6 +72,7 @@ ODI,2009,Pakistan,20,20,8
 ODI,2009,South Africa,18,18,11
 ODI,2009,Sri Lanka,25,24,10
 ODI,2009,West Indies,18,17,3
+ODI,2009,Zimbabwe,15,15,4
 ODI,2010,Australia,25,24,16
 ODI,2010,Bangladesh,25,25,9
 ODI,2010,England,16,16,11
@@ -75,6 +82,7 @@ ODI,2010,Pakistan,18,18,5
 ODI,2010,South Africa,16,16,12
 ODI,2010,Sri Lanka,22,21,15
 ODI,2010,West Indies,15,14,4
+ODI,2010,Zimbabwe,17,17,5
 ODI,2011,Australia,25,24,18
 ODI,2011,Bangladesh,20,20,6
 ODI,2011,England,30,27,11
@@ -84,6 +92,7 @@ ODI,2011,Pakistan,30,29,22
 ODI,2011,South Africa,15,15,9
 ODI,2011,Sri Lanka,27,25,13
 ODI,2011,West Indies,28,27,10
+ODI,2011,Zimbabwe,17,17,6
 ODI,2012,Australia,24,22,10
 ODI,2012,Bangladesh,9,9,5
 ODI,2012,England,15,14,12
@@ -93,6 +102,7 @@ ODI,2012,Pakistan,17,16,6
 ODI,2012,South Africa,13,12,8
 ODI,2012,Sri Lanka,33,30,14
 ODI,2012,West Indies,17,16,8
+ODI,2012,Zimbabwe,3,3,0
 ODI,2013,Australia,23,19,11
 ODI,2013,Bangladesh,9,8,5
 ODI,2013,England,21,20,10
@@ -102,6 +112,7 @@ ODI,2013,Pakistan,34,32,16
 ODI,2013,South Africa,28,26,13
 ODI,2013,Sri Lanka,30,27,14
 ODI,2013,West Indies,23,21,8
+ODI,2013,Zimbabwe,13,13,3
 ODI,2014,Australia,18,18,13
 ODI,2014,Bangladesh,17,16,5
 ODI,2014,England,25,25,9
@@ -111,6 +122,7 @@ ODI,2014,Pakistan,15,15,5
 ODI,2014,South Africa,19,18,12
 ODI,2014,Sri Lanka,31,31,19
 ODI,2014,West Indies,13,13,7
+ODI,2014,Zimbabwe,12,12,1
 ODI,2015,Australia,18,17,14
 ODI,2015,Bangladesh,17,17,12
 ODI,2015,England,25,24,11
@@ -120,6 +132,7 @@ ODI,2015,Pakistan,27,26,12
 ODI,2015,South Africa,24,24,15
 ODI,2015,Sri Lanka,24,23,11
 ODI,2015,West Indies,15,15,4
+ODI,2015,Zimbabwe,24,23,5
 ODI,2016,Australia,29,28,17
 ODI,2016,Bangladesh,6,6,1
 ODI,2016,England,18,16,11
@@ -129,6 +142,7 @@ ODI,2016,Pakistan,11,11,5
 ODI,2016,South Africa,17,16,11
 ODI,2016,Sri Lanka,18,14,5
 ODI,2016,West Indies,14,13,4
+ODI,2016,Zimbabwe,8,6,1
 ODI,2017,Australia,15,13,5
 ODI,2017,Bangladesh,14,11,4
 ODI,2017,England,20,19,15
@@ -138,87 +152,106 @@ ODI,2017,Pakistan,18,18,12
 ODI,2017,South Africa,19,19,13
 ODI,2017,Sri Lanka,29,28,5
 ODI,2017,West Indies,19,17,2
+ODI,2017,Zimbabwe,7,7,4
 ODI,2018,Australia,13,13,2
 ODI,2018,Bangladesh,18,18,12
 ODI,2018,England,23,22,17
 ODI,2018,India,19,18,14
+ODI,2018,Ireland,9,9,7
 ODI,2018,New Zealand,13,12,8
 ODI,2018,Pakistan,17,16,7
 ODI,2018,South Africa,17,17,9
 ODI,2018,Sri Lanka,16,15,6
 ODI,2018,West Indies,16,15,8
+ODI,2018,Zimbabwe,20,19,3
 ODI,2019,Australia,22,22,15
 ODI,2019,Bangladesh,17,17,6
 ODI,2019,England,20,19,14
 ODI,2019,India,27,26,18
+ODI,2019,Ireland,7,7,3
 ODI,2019,New Zealand,20,20,12
 ODI,2019,Pakistan,24,23,8
 ODI,2019,South Africa,18,17,10
 ODI,2019,Sri Lanka,20,20,6
 ODI,2019,West Indies,23,21,6
+ODI,2019,Zimbabwe,8,8,3
 ODI,2020,Australia,13,13,6
 ODI,2020,Bangladesh,3,3,3
 ODI,2020,England,9,8,4
 ODI,2020,India,9,9,3
+ODI,2020,Ireland,6,6,1
 ODI,2020,New Zealand,4,4,3
 ODI,2020,Pakistan,3,3,2
 ODI,2020,South Africa,6,5,4
 ODI,2020,Sri Lanka,3,3,3
 ODI,2020,West Indies,6,6,3
+ODI,2020,Zimbabwe,6,6,1
 ODI,2021,Australia,3,3,2
 ODI,2021,Bangladesh,12,12,8
 ODI,2021,England,9,8,6
 ODI,2021,India,6,6,4
+ODI,2021,Ireland,11,9,4
 ODI,2021,New Zealand,3,3,3
 ODI,2021,Pakistan,6,6,2
 ODI,2021,South Africa,10,8,3
 ODI,2021,Sri Lanka,15,14,4
 ODI,2021,West Indies,9,9,4
+ODI,2021,Zimbabwe,6,5,1
 ODI,2022,Australia,17,17,11
 ODI,2022,Bangladesh,12,12,8
 ODI,2022,England,12,11,5
 ODI,2022,India,24,22,14
+ODI,2022,Ireland,6,6,2
 ODI,2022,New Zealand,16,14,10
 ODI,2022,Pakistan,9,9,8
 ODI,2022,South Africa,12,11,6
 ODI,2022,Sri Lanka,8,8,5
 ODI,2022,West Indies,21,21,5
+ODI,2022,Zimbabwe,12,12,4
 ODI,2023,Australia,21,21,13
 ODI,2023,Bangladesh,27,24,8
 ODI,2023,England,23,22,11
 ODI,2023,India,34,33,26
+ODI,2023,Ireland,20,15,6
 ODI,2023,New Zealand,32,31,14
 ODI,2023,Pakistan,21,20,11
 ODI,2023,South Africa,24,24,15
 ODI,2023,Sri Lanka,26,26,13
 ODI,2023,West Indies,18,18,10
+ODI,2023,Zimbabwe,16,14,8
 ODI,2024,Australia,11,11,7
 ODI,2024,Bangladesh,6,6,2
 ODI,2024,England,8,8,3
 ODI,2024,India,3,2,0
+ODI,2024,Ireland,3,3,1
 ODI,2024,New Zealand,3,2,0
 ODI,2024,Pakistan,9,9,7
 ODI,2024,South Africa,6,6,2
 ODI,2024,Sri Lanka,15,12,9
 ODI,2024,West Indies,12,12,6
+ODI,2024,Zimbabwe,6,5,1
 ODI,2025,Australia,10,10,4
 ODI,2025,Bangladesh,8,8,3
 ODI,2025,England,14,14,4
 ODI,2025,India,14,14,11
+ODI,2025,Ireland,6,5,2
 ODI,2025,New Zealand,20,20,17
 ODI,2025,Pakistan,17,17,7
 ODI,2025,South Africa,16,16,7
 ODI,2025,Sri Lanka,13,13,7
 ODI,2025,West Indies,15,14,4
+ODI,2025,Zimbabwe,5,5,2
 ODI,2026,Australia,15,15,7
 ODI,2026,Bangladesh,15,15,7
 ODI,2026,England,16,16,9
 ODI,2026,India,13,13,7
+ODI,2026,Ireland,5,5,2
 ODI,2026,New Zealand,15,15,7
 ODI,2026,Pakistan,11,11,7
 ODI,2026,South Africa,8,8,7
 ODI,2026,Sri Lanka,12,12,5
 ODI,2026,West Indies,9,9,3
+ODI,2026,Zimbabwe,7,7,3
 T20I,2005,Australia,2,2,1
 T20I,2005,England,1,1,1
 T20I,2005,New Zealand,2,2,1
@@ -240,6 +273,7 @@ T20I,2007,Pakistan,9,9,7
 T20I,2007,South Africa,7,7,5
 T20I,2007,Sri Lanka,5,5,3
 T20I,2007,West Indies,5,5,2
+T20I,2007,Zimbabwe,2,2,1
 T20I,2008,Australia,2,2,1
 T20I,2008,Bangladesh,2,2,0
 T20I,2008,England,3,3,3
@@ -267,6 +301,7 @@ T20I,2010,Pakistan,18,18,6
 T20I,2010,South Africa,10,10,7
 T20I,2010,Sri Lanka,9,9,5
 T20I,2010,West Indies,10,10,3
+T20I,2010,Zimbabwe,7,7,1
 T20I,2011,Australia,6,6,2
 T20I,2011,Bangladesh,2,2,1
 T20I,2011,England,7,7,4
@@ -276,6 +311,7 @@ T20I,2011,Pakistan,5,5,4
 T20I,2011,South Africa,3,3,1
 T20I,2011,Sri Lanka,4,4,3
 T20I,2011,West Indies,5,5,2
+T20I,2011,Zimbabwe,4,4,0
 T20I,2012,Australia,13,13,7
 T20I,2012,Bangladesh,6,6,2
 T20I,2012,England,13,12,6
@@ -285,6 +321,7 @@ T20I,2012,Pakistan,16,16,9
 T20I,2012,South Africa,15,14,8
 T20I,2012,Sri Lanka,11,10,6
 T20I,2012,West Indies,13,12,8
+T20I,2012,Zimbabwe,4,4,0
 T20I,2013,Australia,6,6,1
 T20I,2013,Bangladesh,4,4,1
 T20I,2013,England,7,6,3
@@ -294,6 +331,7 @@ T20I,2013,Pakistan,11,11,7
 T20I,2013,South Africa,8,8,5
 T20I,2013,Sri Lanka,9,9,6
 T20I,2013,West Indies,5,5,3
+T20I,2013,Zimbabwe,6,6,1
 T20I,2014,Australia,13,13,9
 T20I,2014,Bangladesh,9,8,1
 T20I,2014,England,12,12,3
@@ -303,6 +341,7 @@ T20I,2014,Pakistan,7,7,3
 T20I,2014,South Africa,10,10,4
 T20I,2014,Sri Lanka,9,9,8
 T20I,2014,West Indies,15,14,7
+T20I,2014,Zimbabwe,3,3,2
 T20I,2015,Australia,1,1,0
 T20I,2015,Bangladesh,5,5,2
 T20I,2015,England,5,5,5
@@ -312,6 +351,7 @@ T20I,2015,Pakistan,10,10,6
 T20I,2015,South Africa,9,9,6
 T20I,2015,Sri Lanka,4,4,1
 T20I,2015,West Indies,5,5,3
+T20I,2015,Zimbabwe,9,9,2
 T20I,2016,Australia,12,12,6
 T20I,2016,Bangladesh,16,15,7
 T20I,2016,England,9,9,4
@@ -321,12 +361,13 @@ T20I,2016,Pakistan,15,15,8
 T20I,2016,South Africa,8,8,4
 T20I,2016,Sri Lanka,15,15,2
 T20I,2016,West Indies,10,9,6
+T20I,2016,Zimbabwe,9,9,5
 T20I,2017,Australia,5,5,2
 T20I,2017,Bangladesh,7,7,1
 T20I,2017,England,7,7,3
 T20I,2017,India,13,13,9
 T20I,2017,New Zealand,8,8,5
-T20I,2017,Pakistan,10,10,8
+T20I,2017,Pakistan,7,7,6
 T20I,2017,South Africa,9,9,5
 T20I,2017,Sri Lanka,15,15,5
 T20I,2017,West Indies,7,7,3
@@ -334,80 +375,98 @@ T20I,2018,Australia,19,18,10
 T20I,2018,Bangladesh,13,13,5
 T20I,2018,England,9,9,4
 T20I,2018,India,19,18,14
+T20I,2018,Ireland,6,5,1
 T20I,2018,New Zealand,13,12,3
 T20I,2018,Pakistan,19,19,17
 T20I,2018,South Africa,7,7,4
 T20I,2018,Sri Lanka,8,8,4
-T20I,2018,West Indies,15,14,4
+T20I,2018,West Indies,14,13,3
+T20I,2018,Zimbabwe,6,6,0
 T20I,2019,Australia,8,7,7
 T20I,2019,Bangladesh,5,5,3
 T20I,2019,England,9,9,7
 T20I,2019,India,16,16,9
+T20I,2019,Ireland,19,19,12
 T20I,2019,New Zealand,12,12,7
 T20I,2019,Pakistan,10,9,1
 T20I,2019,South Africa,8,8,6
 T20I,2019,Sri Lanka,13,13,4
 T20I,2019,West Indies,9,9,1
+T20I,2019,Zimbabwe,10,10,5
 T20I,2020,Australia,9,9,4
 T20I,2020,Bangladesh,4,4,2
 T20I,2020,England,12,11,8
 T20I,2020,India,10,10,9
+T20I,2020,Ireland,3,2,1
 T20I,2020,New Zealand,11,10,4
 T20I,2020,Pakistan,11,10,7
 T20I,2020,South Africa,9,9,2
 T20I,2020,Sri Lanka,4,4,0
 T20I,2020,West Indies,8,6,3
+T20I,2020,Zimbabwe,5,5,0
 T20I,2021,Australia,22,22,10
 T20I,2021,Bangladesh,27,27,11
 T20I,2021,England,17,17,11
 T20I,2021,India,15,15,9
+T20I,2021,Ireland,16,16,6
 T20I,2021,New Zealand,22,22,12
 T20I,2021,Pakistan,28,25,19
 T20I,2021,South Africa,23,23,15
 T20I,2021,Sri Lanka,20,20,8
 T20I,2021,West Indies,25,22,9
+T20I,2021,Zimbabwe,14,14,6
 T20I,2022,Australia,20,19,12
 T20I,2022,Bangladesh,18,17,5
 T20I,2022,England,26,25,14
 T20I,2022,India,39,37,27
+T20I,2022,Ireland,22,22,8
 T20I,2022,New Zealand,22,21,15
 T20I,2022,Pakistan,25,25,13
 T20I,2022,South Africa,18,16,9
 T20I,2022,Sri Lanka,22,22,9
 T20I,2022,West Indies,24,23,8
+T20I,2022,Zimbabwe,21,20,12
 T20I,2023,Australia,8,8,4
 T20I,2023,Bangladesh,12,11,8
 T20I,2023,England,12,12,4
 T20I,2023,India,22,22,15
+T20I,2023,Ireland,16,16,8
 T20I,2023,New Zealand,21,19,10
 T20I,2023,Pakistan,7,6,3
 T20I,2023,South Africa,8,8,2
 T20I,2023,Sri Lanka,6,6,2
 T20I,2023,West Indies,13,13,8
+T20I,2023,Zimbabwe,17,17,9
 T20I,2024,Australia,20,20,17
 T20I,2024,Bangladesh,23,23,12
 T20I,2024,England,17,15,10
 T20I,2024,India,22,22,20
+T20I,2024,Ireland,11,11,5
 T20I,2024,New Zealand,20,19,11
 T20I,2024,Pakistan,27,26,9
 T20I,2024,South Africa,23,23,12
 T20I,2024,Sri Lanka,19,19,8
 T20I,2024,West Indies,26,25,13
+T20I,2024,Zimbabwe,26,26,14
 T20I,2025,Australia,16,13,10
 T20I,2025,Bangladesh,26,25,11
 T20I,2025,England,15,13,8
 T20I,2025,India,21,19,16
+T20I,2025,Ireland,9,7,1
 T20I,2025,New Zealand,22,18,12
 T20I,2025,Pakistan,31,31,19
 T20I,2025,South Africa,18,18,6
 T20I,2025,Sri Lanka,17,17,8
 T20I,2025,West Indies,23,22,7
+T20I,2025,Zimbabwe,22,20,10
 T20I,2026,Australia,15,15,7
 T20I,2026,Bangladesh,10,10,3
 T20I,2026,England,24,23,19
 T20I,2026,India,37,35,23
+T20I,2026,Ireland,10,10,7
 T20I,2026,New Zealand,24,24,10
 T20I,2026,Pakistan,16,16,11
 T20I,2026,South Africa,20,20,15
 T20I,2026,Sri Lanka,23,23,7
 T20I,2026,West Indies,18,17,10
+T20I,2026,Zimbabwe,17,17,6

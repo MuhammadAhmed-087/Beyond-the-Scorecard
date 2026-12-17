@@ -2,28 +2,30 @@
 
 [**Explore the live dashboard**](https://muhammadahmed-087.github.io/Beyond-the-Scorecard/) · [Read the report](docs/Beyond%20the%20Scoreboard.pdf) · [Download the slides](https://muhammadahmed-087.github.io/Beyond-the-Scorecard/Beyond%20the%20Scoreboard.pptx)
 
-How do teams recover from a collapse, defend below-average scores and handle tournament knockouts? Explore 13 questions across 2,179 men's ODIs and 1,260 men's T20Is. The nine teams are Australia, Bangladesh, England, India, New Zealand, Pakistan, South Africa, Sri Lanka and West Indies.
+How do teams handle dot balls, defend below-average scores and perform in knockouts? Explore 12 questions across 2,247 men's ODIs and 1,383 men's T20Is. The 11 Full Member teams are Australia, Bangladesh, England, India, Ireland, New Zealand, Pakistan, South Africa, Sri Lanka, West Indies and Zimbabwe.
 
 ![Dashboard preview with match filters and Associate win rates](preview.png)
 
 ## Explore the analysis
+
+Q3 compares batting against **Full Members** and **Associates**. The team filter selects Full Members. The opponent filter uses membership on the match date. Ireland appears as an Associate opponent before 22 June 2017 and as a Full Member from that date. The analysis excludes six ICC World XI fixtures. The supplied archives contain no Afghanistan matches.
 
 Use the sidebar to filter the match sample. With **Both** formats selected, a second control switches the single-format comparisons. Q10 requires data for both formats. The coverage panel at the bottom explains the denominators and exports the selected team appearances.
 
 | Page | Research questions |
 | --- | --- |
 | Global competition | Q1 Associate wins over time, Q2 upsets and uncertainty, Q3 batting by opponent |
-| Batting identity | Q4 pace and variability, Q6 batting-order shares |
-| Pressure & recovery | Q5 recovery from collapses, Q7 dot streaks, Q8 chase checkpoints |
-| Bowling & tactics | Q9 below-average defenses, Q12 winning and losing phases |
+| Batting identity | Q4 pace and variability, Q5 batting-order shares in wins |
+| Pressure & chases | Q6 dot streaks, Q7 chase checkpoints |
+| Bowling & tactics | Q8 below-average defenses, Q9 winning and losing phases |
 | Adaptability & evolution | Q10 six-index team profiles, Q11 historical scoring trends |
-| Tournament performance | Q13 stage comparisons, conversion, qualification and sensitivity checks |
+| Tournament performance | Q12 stage comparisons, conversion, qualification and sensitivity checks |
 
 ## Run locally
 
 GitHub Pages serves the interactive browser version from `main` in `/docs`. Its charts and filters run locally in the browser. To preview it on your computer, run `python -m http.server 8000 --bind 127.0.0.1 --directory docs` from the repository root and open [localhost:8000](http://127.0.0.1:8000/).
 
-The original Streamlit app uses the four prepared Parquet tables included in `data/`. To run it on Windows, install Python and uv and run these commands from the repository root. Tested with Python 3.14.5.
+The original Streamlit app uses three of the prepared Parquet tables included in `data/`. To run it on Windows, install Python and uv and run these commands from the repository root. Tested with Python 3.14.5.
 
 ```powershell
 uv venv --python 3.14 .venv
@@ -43,7 +45,7 @@ Run `.\.venv\Scripts\python.exe export_site.py` to refresh the browser data, Plo
 
 ## Sources and coverage
 
-The supplied Cricsheet files were processed on 14 December 2026. Both archive modification dates are 6 December 2026. The exact original download date is unavailable. The observed ODI range is 27 June 2002 through 4 December 2026 and the T20I range is 17 February 2005 through 2 December 2026. Yearly coverage varies. The archive notes report 162 withheld ODIs and 166 withheld T20s before applying the cohort filter. Their impact on the selected sample is unknown.
+The supplied Cricsheet files were reprocessed on 17 December 2026. Both archive modification dates are 6 December 2026. The exact original download date is unavailable. The observed ODI range is 27 June 2002 through 4 December 2026 and the T20I range is 17 February 2005 through 2 December 2026. Yearly coverage varies. The archive notes report 162 withheld ODIs and 166 withheld T20s before applying the cohort filter. Their impact on the selected sample is unknown.
 
 - Data and registers come from [Cricsheet](https://cricsheet.org/downloads/). Derived tables use the [JSON specification](https://cricsheet.org/format/json/) and the archive attribution terms under [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/).
 - Ireland and Afghanistan became Full Members on 22 June 2017. [ICC announcement](https://www.icc-cricket.com/news/ireland-and-afghanistan-icc-newest-full-members-amid-wide-ranging-governance-reform)

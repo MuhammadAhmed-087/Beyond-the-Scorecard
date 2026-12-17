@@ -3,7 +3,7 @@
 function unpack(data) {
   const record = (columns, values) => Object.fromEntries(columns.map((key, i) => [key, values[i]]));
   const rows = data.appearances.map(values => record(data.columns, values));
-  for (const link of ["recovery", "phases", "streaks"]) {
+  for (const link of ["phases", "streaks"]) {
     for (const row of rows) row[link] = [];
     const {columns, data: values} = data[link];
     for (const list of values) {

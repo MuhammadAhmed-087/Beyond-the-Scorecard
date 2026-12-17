@@ -11,7 +11,7 @@ from reference import DATA, KNOCKOUTS, PHASES, ROOT, TEAMS
 PAGES = [
     "Global competition",
     "Batting identity",
-    "Pressure & recovery",
+    "Pressure & chases",
     "Bowling & tactics",
     "Adaptability & evolution",
     "Tournament performance",
@@ -42,7 +42,7 @@ def reset(year_range):
         "evolution": "boundary",
         "radar": ["Australia", "India", "Pakistan"],
     }
-    for key in ("teams", "opponents", "categories", "venues", "cups", "editions"):
+    for key in ("teams", "opponents", "venues", "cups", "editions"):
         defaults[key] = []
     for key, value in defaults.items():
         if key in st.session_state:
@@ -57,17 +57,11 @@ def filter_rows(full, page):
     with st.sidebar:
         st.markdown('<div class="eyebrow">Match filters</div>', unsafe_allow_html=True)
         fmt = choose("Format", ["Both", "ODI", "T20I"], "format", width="stretch")
-        teams = st.multiselect("Team", TEAMS, placeholder="All nine teams", key="teams")
+        teams = st.multiselect("Team", TEAMS, placeholder=f"All {len(TEAMS)} teams", key="teams")
         year_range = int(full.year.min()), int(full.year.max())
         start, end = st.slider("Year", *year_range, year_range, key="years", format="%d")
         opponents = st.multiselect(
             "Opponent", sorted(full.opponent.unique()), placeholder="Any opponent", key="opponents"
-        )
-        categories = st.multiselect(
-            "Opponent category",
-            sorted(full.category.unique()),
-            placeholder="All categories",
-            key="categories",
         )
         grounds = st.multiselect(
             "Venue", sorted(full.venue.dropna().unique()), placeholder="All grounds", key="venues"
@@ -78,7 +72,6 @@ def filter_rows(full, page):
         for column, values in [
             ("team", teams),
             ("opponent", opponents),
-            ("category", categories),
             ("venue", grounds),
         ]:
             if values:
@@ -175,15 +168,6 @@ def competition(rows):
     with panel(1):
         window = choose("Time window", ["5-year rolling", "Annual"], "window", label_visibility="collapsed")
         plot(c.associate_trend(rows, 5 if window == "5-year rolling" else 1), 1)
-        summary = m.rates(rows[rows.category.eq("Associate")], ["format"], upset=True)
-        if len(summary):
-            st.caption(
-                "  •  ".join(
-                    f"{r.format} · {r.wins} wins in {r.n} decisions ({r.rate:.1f}%)"
-                    for r in summary.itertuples()
-                )
-                + ". Each point uses the available years in its window."
-            )
     single, fmt = detail_format(rows, "Format for Q2 and Q3")
     with panel(2):
         st.caption(
@@ -209,59 +193,45 @@ def batting(rows, full):
             "mean values in this format. Minimum 10 innings."
         )
         plot(c.scatter(single, full[full.format == fmt]), 4)
-    with panel(6):
+    with panel(5):
         st.caption(
-            f"{fmt} · Batting positions follow first appearance at either end. Shares exclude extras."
+            f"{fmt} · Wins only. Batting positions follow first appearance at either end. Shares exclude extras."
         )
-        plot(c.dependency(single), 6)
+        plot(c.dependency(single), 5)
 
 
 def pressure(rows):
-    single, fmt = detail_format(rows, "Format for Q5 and Q8")
-    with panel(5):
-        window = 18 if fmt == "ODI" else 12
-        st.caption(
-            f"{fmt} · First loss of three wickets within {window} legal balls. Hover for further "
-            "dismissals and the number of innings still in progress."
-        )
-        plot(c.recovery(single), 5)
-        starts = single.collapse.eq(True).sum()
-        if starts:
-            finished = m.recoveries(single).query("ball == 30").n.sum()
-            st.caption(
-                f"{starts:,} collapses · {finished:,} innings reached ball 30. "
-                "The mean at each point uses only innings that reached that ball."
-            )
-    with panel(7):
+    with panel(6):
         phase = choose("Innings phase", ["All", *PHASES], "phase", label_visibility="collapsed")
-        plot(c.pressure(rows, phase), 7)
+        plot(c.pressure(rows, phase), 6)
         st.caption(
             "Wicket on the next legal delivery. Any scoring ball resets the streak, including wides "
             "and no-balls. Lines at points show 95% Wilson intervals."
         )
-    with panel(8):
+    with panel(7):
+        single, fmt = detail_format(rows, "Format for Q7")
         checkpoint = 40 if fmt == "ODI" else 15
         st.caption(
             f"{fmt} · Win rate after over {checkpoint} in {single.required_rate.count():,} ongoing chases. "
             "Darker cells indicate more wins. Blank cells have no matches. * Fewer than 10 chases."
         )
-        plot(c.chase(single), 8)
+        plot(c.chase(single), 7)
         st.caption("Only decided, standard-length games with a consistent target and over count qualify.")
 
 
 def tactics(rows):
     single, fmt = detail_format(rows)
-    with panel(9):
+    with panel(8):
         st.caption(
             f"{fmt} · Bubble area represents decided defenses. Each total is compared with the "
             "five-year format mean at its ground when at least 20 games are available, "
             "otherwise the format and era mean. Minimum 10 defenses."
         )
-        plot(c.scatter(single), 9)
-    with panel(12):
+        plot(c.scatter(single), 8)
+    with panel(9):
         metric = metric_choice(["run_rate", "wicket_rate", "dot"], "phase_metric")
         which = choose("Innings", ["Both innings", "First", "Second"], "order")
-        plot(c.phases(single, metric, ["Both innings", "First", "Second"].index(which)), 12)
+        plot(c.phases(single, metric, ["Both innings", "First", "Second"].index(which)), 9)
         st.caption(
             "Opening, middle and death overs cover "
             + ("1–10, 11–40 and 41–50 in ODIs." if fmt == "ODI" else "1–6, 7–15 and 16–20 in T20Is.")
@@ -281,7 +251,7 @@ def adaptation(rows, full):
             teams = st.multiselect("Compare teams", options, default=defaults, key="radar")
             plot(c.radar(profiles, teams), 10)
             st.caption(
-                "100 marks the full nine-team mean for each format. Higher scores mean faster batting, "
+                f"100 marks the {len(TEAMS)}-team mean for each format. Higher scores mean faster batting, "
                 "fewer runs conceded per over or a higher win rate. Minimum 10 decisions per format."
             )
     with panel(11):
@@ -302,12 +272,12 @@ def tournaments(rows, full):
     )
     selected = single[single.opponent_form.ge(0.5)] if strong else single
     summary = m.tournament(selected, paired)
-    with panel(13):
+    with panel(12):
         st.caption(
             f"{fmt} · The performance drop index is group win percentage minus knockout win "
             "percentage. Positive values mean fewer wins in knockouts. * Fewer than 10 decisions in either stage."
         )
-        plot(c.dumbbell(summary), 13)
+        plot(c.dumbbell(summary), 12)
         if not summary.empty:
             scores = summary[["team", "Group", "Group n", "Knockout", "Knockout n", "Drop"]].copy()
             scores.columns = ["Team", "Group %", "Group games", "Knockout %", "Knockout games", "Drop (pp)"]
@@ -317,7 +287,7 @@ def tournaments(rows, full):
         subset = summary.copy()
         if stage != "Both":
             subset["Final" if stage == "Semi-final" else "Semi-final"] = float("nan")
-        plot(c.conversion(subset), "13b")
+        plot(c.conversion(subset), "12b")
         st.caption("Labels show wins / decided matches. A missing bar means no decisions in that stage.")
         st.subheader("Knockout qualification")
         # Use whole editions for each selected entrant, even under venue or opponent filters.
@@ -376,8 +346,9 @@ def main():
             "Super overs are separate. Samples under 10 warrant caution. These comparisons are descriptive."
         )
         st.write(
-            "The supplied archives omit some matches, including games involving Afghanistan. "
-            "Ireland counts as a Full Member from 22 June 2017. ICC World XI is outside the member categories."
+            "We include teams as Full Members from their date of admission. "
+            "Ireland counts as an Associate opponent before 22 June 2017. The archives omit Afghanistan. "
+            "We exclude ICC World XI matches."
         )
         st.markdown(
             "Data from [Cricsheet](https://cricsheet.org/downloads/) under "

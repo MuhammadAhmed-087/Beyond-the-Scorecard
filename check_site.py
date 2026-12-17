@@ -11,7 +11,7 @@ from threading import Thread
 from playwright.sync_api import Error, sync_playwright
 
 import metrics as m
-from reference import KNOCKOUTS, ROOT
+from reference import KNOCKOUTS, ROOT, TEAMS
 
 
 def verify(page, url):
@@ -24,6 +24,15 @@ def verify(page, url):
         print(page.locator("#status").inner_text(), errors)
     page.locator("#q1 .js-plotly-plot").wait_for()
     full = m.read("team_matches")
+    assert set(full.team) == set(TEAMS)
+    assert set(full.category) == {"Full Member", "Associate"}
+    assert full[full.team.eq("Ireland")].date.ge("2017-06-22").all()
+    ireland = full[full.opponent.eq("Ireland")]
+    assert ireland.category.eq("Associate").eq(ireland.date.lt("2017-06-22")).all()
+    assert not full.duplicated(["match_id", "team"]).any()
+    assert full.groupby("match_id").team.transform("size").eq(
+        full.category.map({"Full Member": 2, "Associate": 1})
+    ).all()
     odi = full[full.format == "ODI"]
     t20 = full[full.format == "T20I"]
 
@@ -38,18 +47,35 @@ def verify(page, url):
     def check(actual, expected):
         assert isclose(actual, expected, abs_tol=1e-8), (actual, expected)
 
+    def check_format_scroll(group, fmt):
+        before = page.evaluate("window.scrollY")
+        assert before > 0
+        group.get_by_text(fmt, exact=True).click()
+        after = page.evaluate("window.scrollY")
+        assert after == before, (page.url, fmt, before, after)
+
     assert page.locator("#stats strong").first.inner_text() == f"{full.match_id.nunique():,}"
     values = chart(1)[0]
     associates = odi[odi.category.eq("Associate")]
     recent = associates[associates.year > max(values["x"]) - 5]
     check(values["y"][-1], m.rates(recent, ["format"], upset=True).rate.iloc[0])
-    losses = m.rates(associates, ["team"], upset=True).set_index("team")
-    for team, rate in zip(chart(2)[0]["y"], chart(2)[0]["x"]):
-        check(rate, losses.loc[team.split(" · ")[0], "rate"])
-    grouped = m.scoring(odi, ["team", "category"]).set_index(["team", "category"])
-    for bar in chart(3):
-        for team, value in zip(bar["x"], bar["y"]):
-            check(value, grouped.loc[(team, bar["name"]), "strike"])
+    comparison = page.get_by_role("group", name="Comparison format")
+    comparison.evaluate("el => el.scrollIntoView({block: 'center'})")
+    for fmt, sample in [("T20I", t20), ("ODI", odi)]:
+        check_format_scroll(comparison, fmt)
+        losses = m.rates(sample[sample.category.eq("Associate")], ["team"], upset=True)
+        losses = losses.sort_values(["rate", "team"], ascending=[False, True])
+        bars = chart(2)[0]
+        assert [label.split(" · ")[0] for label in bars["y"]] == losses.team.tolist()
+        for rate, expected in zip(bars["x"], losses.rate, strict=True):
+            check(rate, expected)
+        grouped = m.scoring(sample[sample.balls > 0], ["team", "category"]).set_index(["team", "category"])
+        bars = chart(3)
+        assert [bar["name"] for bar in bars] == ["Full Members", "Associates"]
+        for bar, category in zip(bars, ["Full Member", "Associate"]):
+            assert set(bar["x"]) == set(TEAMS)
+            for team, value in zip(bar["x"], bar["y"], strict=True):
+                check(value, grouped.loc[(team, category), "strike"])
     print("Competition passed")
 
     go("batting", 4)
@@ -57,21 +83,28 @@ def verify(page, url):
     for point in chart(4):
         check(point["x"][0], identity.loc[point["name"], "std"])
         check(point["y"][0], identity.loc[point["name"], "mean"])
-    top = m.dependency(odi).set_index(["team", "outcome"])
-    for team, value in zip(chart(6)[0]["y"], chart(6)[0]["x"]):
-        check(value, top.loc[tuple(team.split(" · ")), "top"])
+    for fmt, sample in [("T20I", t20), ("ODI", odi)]:
+        comparison.get_by_text(fmt, exact=True).click()
+        shares = m.dependency(sample).set_index("team")
+        wins = sample[sample.winner.eq(sample.team)].groupby("team")
+        top_share = wins.top.sum() / wins.batter_runs.sum()
+        order = sorted(TEAMS, key=lambda team: (-top_share[team], team))
+        assert shares.index.tolist() == order
+        for bar, position in zip(chart(5), ["top", "middle", "lower"], strict=True):
+            assert bar["y"] == order
+            expected = 100 * wins[position].sum() / wins.batter_runs.sum()
+            for team, value in zip(bar["y"], bar["x"], strict=True):
+                check(value, expected[team])
+                check(shares.loc[team, position], expected[team])
     print("Batting passed")
 
-    go("pressure", 5)
-    recovery = m.recoveries(odi).set_index(["team", "ball"])
-    for line in chart(5):
-        check(line["y"][-1], recovery.loc[(line["name"], line["x"][-1]), "added"])
+    go("pressure", 6)
     pressure = m.pressure(full).set_index(["format", "streak"])
-    for line in chart(7):
+    for line in chart(6):
         for streak, value in zip(line["x"], line["y"]):
             check(value, pressure.loc[(line["name"], streak), "rate"])
     chases = m.chase(odi).set_index(["remaining", "needed"])
-    grid = chart(8)[0]
+    grid = chart(7)[0]
     for i, wickets in enumerate(grid["y"]):
         for j, rate in enumerate(grid["x"]):
             if (wickets, rate) in chases.index:
@@ -80,20 +113,25 @@ def verify(page, url):
                 assert grid["z"][i][j] is None
     print("Pressure passed")
 
-    go("bowling", 9)
+    go("bowling", 8)
     defenses = m.defense(odi).set_index("team")
-    for point in chart(9):
+    for point in chart(8):
         check(point["x"][0], defenses.loc[point["name"], "gap"])
         check(point["y"][0], defenses.loc[point["name"], "rate"])
-    page.get_by_role("group", name="Comparison format").get_by_text("T20I").click()
+    page.evaluate("window.scrollTo(0, 200)")
+    check_format_scroll(page.get_by_role("group", name="Comparison format"), "T20I")
     phases = m.phase_summary(t20).set_index(["phase", "outcome"])
-    for bar in chart(12):
+    for bar in chart(9):
         for phase, value in zip(bar["x"], bar["y"]):
             check(value, phases.loc[(phase, bar["name"]), "run_rate"])
     print("Bowling passed")
 
     go("adaptation", 10)
     profiles = m.profile(full, full).set_index(["team", "format"])
+    page.locator("#q10 summary").click()
+    for team in ["Ireland", "Zimbabwe"]:
+        page.locator("#q10").get_by_label(team, exact=True).check()
+    assert {"Ireland", "Zimbabwe"}.issubset(line["name"] for line in chart(10))
     for line in chart(10)[:-1]:
         for axis, value in zip(line["theta"], line["r"]):
             fmt, measure = axis.split()
@@ -104,18 +142,18 @@ def verify(page, url):
             check(value, trends.loc[(line["name"], year), "boundary"])
     print("Adaptability passed")
 
-    go("tournaments", 13)
+    go("tournaments", 12)
     tournament = t20[t20.stage.isin(["Group", *KNOCKOUTS])]
     for paired, strong in [(False, False), (True, False), (True, True)]:
         if paired or strong:
-            page.locator("#q13 input").nth(int(strong)).check()
+            page.locator("#q12 input").nth(int(strong)).check()
         sample = tournament[tournament.opponent_form.ge(0.5)] if strong else tournament
         scores = m.tournament(sample, paired).set_index("team")
-        for line in chart(13):
+        for line in chart(12):
             if "name" in line:
                 for team, value in zip(line["y"], line["x"]):
                     check(value, scores.loc[team.removesuffix(" *"), line["name"]])
-        for bar in chart(13, 1):
+        for bar in chart(12, 1):
             for team, value in zip(bar["x"], bar["y"]):
                 check(value, scores.loc[team, bar["name"]])
     print("Tournaments passed")
@@ -124,7 +162,8 @@ def verify(page, url):
     page.locator("#filters .multi summary").first.click()
     page.locator("#filters .multi").first.get_by_label("Pakistan", exact=True).check()
     page.locator("#start").select_option("2015")
-    page.locator("#filters").get_by_text("T20I", exact=True).click()
+    page.evaluate("window.scrollTo(0, 200)")
+    check_format_scroll(page.locator("#filters .segments"), "T20I")
     expected = t20[t20.team.eq("Pakistan") & (t20.year >= 2015)]
     assert page.locator("#stats strong").first.inner_text() == f"{len(expected):,}"
     page.locator("#coverage summary").click()
@@ -141,13 +180,22 @@ def verify(page, url):
     print("Team, year, format, CSV, reset, PDF and slides passed")
     page.set_viewport_size({"width": 390, "height": 844})
     page.wait_for_timeout(400)
-    for i, q in enumerate([1, 4, 5, 9, 10, 13]):
+    seen = []
+    for i, q in enumerate([1, 4, 6, 8, 10, 12]):
         page.locator("#menu").click()
         page.locator("nav a").nth(i).click()
         page.locator(f"#q{q} .js-plotly-plot").first.wait_for()
+        seen.extend(page.locator("#analysis h2 b").all_text_contents())
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), q
+        page.evaluate("window.scrollTo(0, 200)")
+        page.locator("#menu").click()
+        check_format_scroll(page.locator("#filters .segments"), "ODI")
+        check_format_scroll(page.locator("#filters .segments"), "Both")
+        page.locator("#show").click()
+        assert page.evaluate("window.scrollY") == 200, q
+    assert seen == [f"Q{i}" for i in range(1, 13)], seen
     assert not errors, errors
-    print("Mobile navigation and widths passed")
+    print("Mobile navigation, widths and format scroll position passed")
 
 
 if __name__ == "__main__":

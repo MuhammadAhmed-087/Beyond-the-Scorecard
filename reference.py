@@ -9,11 +9,13 @@ TEAMS = (
     "Bangladesh",
     "England",
     "India",
+    "Ireland",
     "New Zealand",
     "Pakistan",
     "South Africa",
     "Sri Lanka",
     "West Indies",
+    "Zimbabwe",
 )
 FORMATS = {"T20": "T20I", "IT20": "T20I", "T20I": "T20I", "ODI": "ODI"}
 OVERS = {"ODI": 50, "T20I": 20}
@@ -25,37 +27,52 @@ ALIASES = {
     "West Indies Cricket Team": "West Indies",
 }
 ASSOCIATES = {
-    "Netherlands",
-    "Kenya",
-    "Scotland",
-    "United Arab Emirates",
-    "Canada",
-    "Namibia",
-    "Hong Kong",
-    "United States of America",
-    "Nepal",
+    "Austria",
+    "Bahrain",
     "Bermuda",
-    "Oman",
-    "Papua New Guinea",
-    "Uganda",
+    "Botswana",
+    "Canada",
+    "Denmark",
+    "Gambia",
+    "Germany",
+    "Ghana",
+    "Hong Kong",
     "Italy",
     "Japan",
+    "Jersey",
+    "Kenya",
     "Malaysia",
-    "Ghana",
+    "Mozambique",
+    "Namibia",
+    "Nepal",
+    "Netherlands",
+    "Nigeria",
+    "Oman",
+    "Papua New Guinea",
+    "Rwanda",
+    "Scotland",
+    "Seychelles",
+    "Singapore",
+    "Tanzania",
+    "Uganda",
+    "United Arab Emirates",
+    "United States of America",
 }
 PROMOTED = {"Ireland": "2017-06-22", "Afghanistan": "2017-06-22"}
 
 
 def category(team, date):
-    if team in TEAMS:
-        return "Focus nine"
     if team in PROMOTED:
-        return "Associate" if date < PROMOTED[team] else "Other Full Member"
-    if team == "Zimbabwe":
-        return "Other Full Member"
+        return "Associate" if date < PROMOTED[team] else "Full Member"
+    if team in TEAMS:
+        return "Full Member"
     if team in ASSOCIATES:
         return "Associate"
     return "Other / unknown"
+
+
+def included_team(team, date):
+    return team in TEAMS and category(team, date) == "Full Member"
 
 
 EVENT_NAMES = {

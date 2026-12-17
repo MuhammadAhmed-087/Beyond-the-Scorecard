@@ -51,6 +51,8 @@ select, input[type=search], .multi summary {padding: 8px 10px; max-width: 100%}
   border-radius: 8px; font-size: 14px}
 .multi input[type=search] {position: sticky; top: 0; width: 100%; border-width: 0 0 1px; border-radius: 0}
 .multi label, .check {display: flex; align-items: center; gap: 7px; padding: 6px}
+.multi .bulk {display: block; width: 100%; text-align: left; padding: 7px 10px; color: var(--green); font-weight: 600; border-bottom: 1px solid var(--line)}
+.multi .bulk:hover {background: var(--mint)}
 input[type=checkbox] {width: 16px; height: 16px; flex-shrink: 0}
 .years {display: flex; align-items: center; gap: 10px}
 .years select {flex: 1}

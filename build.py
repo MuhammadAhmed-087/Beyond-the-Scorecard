@@ -22,8 +22,8 @@ from reference import (
     OVERS,
     PHASES,
     ROOT,
-    TEAMS,
     category,
+    included_team,
     stage_info,
 )
 
@@ -52,6 +52,7 @@ def read_matches(audit):
             "source": 0,
             "retained": 0,
             "duplicates": 0,
+            "excluded_world_xi": 0,
             "file_modified": datetime.fromtimestamp(path.stat().st_mtime).isoformat(),
             "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         }
@@ -75,10 +76,13 @@ def read_matches(audit):
                 winner = ALIASES.get(winner, winner)
                 fmt = FORMATS[info["match_type"]]
                 date = info["dates"][0]
-                # Use the full international archive for strictly prior opponent form.
+                if "ICC World XI" in teams:
+                    stats["excluded_world_xi"] += 1
+                    continue
+                # Prior form includes earlier internationals between Associates.
                 if winner:
                     audit["results"].append((date, fmt, teams, winner))
-                if set(teams).intersection(TEAMS):
+                if any(included_team(team, date) for team in teams):
                     stats["retained"] += 1
                     yield match_id, game, teams, fmt, date, winner
 
@@ -349,7 +353,7 @@ def team_matches(matches, innings, form):
         key = m["format"], m["era"]
         venue_key = (*key, m["venue"])
         for team, opponent in [(m["team1"], m["team2"]), (m["team2"], m["team1"])]:
-            if team not in TEAMS:
+            if not included_team(team, m["date"]):
                 continue
             rows.append(
                 dict(
@@ -435,6 +439,12 @@ def build(output):
         raise ValueError("Match ID or cohort mismatch")
     if tm.duplicated(["match_id", "team"]).any() or tm.won.sum() > matches.decided.sum():
         raise ValueError("Invalid team results")
+    unknown = sorted(tm.loc[~tm.category.isin(["Full Member", "Associate"]), "opponent"].unique())
+    if unknown:
+        raise ValueError(f"Review membership for {unknown}")
+    sizes = tm.groupby("match_id").size()
+    if not tm.match_id.map(sizes).eq(tm.category.map({"Full Member": 2, "Associate": 1})).all():
+        raise ValueError("Expected one appearance per participating Full Member")
     audit.update(
         matches=len(matches),
         team_matches=len(tm),
@@ -446,7 +456,7 @@ def build(output):
         missing_event=int(matches.event.isna().sum()),
         missing_city=int(matches.city.isna().sum()),
         missing_target=int((innings.innings_id.eq(2) & innings.target.isna()).sum()),
-        unknown_opponents=sorted(tm[tm.category == "Other / unknown"].opponent.unique()),
+        unknown_opponents=unknown,
         overs_conflict=int(matches.overs.ne(matches.format.map(OVERS)).sum()),
         revised_method=int(matches.method.notna().sum()),
         shortened=int(matches.shortened.sum()),

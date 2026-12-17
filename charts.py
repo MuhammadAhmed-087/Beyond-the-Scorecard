@@ -21,15 +21,14 @@ QUESTIONS = {
     2: "Who loses most often to Associates?",
     3: "How does batting change with the opponent?",
     4: "Which teams combine pace with consistency?",
-    5: "How quickly do teams recover after a collapse?",
-    6: "Who relies most on the top three?",
-    7: "Do wickets follow a string of dot balls?",
-    8: "Which chases are still within reach?",
-    9: "Who can defend a below-average total?",
+    5: "Who relies most on the top three?",
+    6: "Do wickets follow a string of dot balls?",
+    7: "Which chases are still within reach?",
+    8: "Who can defend a below-average total?",
+    9: "Where do winners pull ahead?",
     10: "Which teams adapt across formats?",
     11: "Is ODI batting becoming more like T20I batting?",
-    12: "Where do winners pull ahead?",
-    13: "Does group success carry into the knockouts?",
+    12: "Does group success carry into the knockouts?",
 }
 
 
@@ -93,11 +92,13 @@ def line(fig, d, name, x, y, custom, hover, uncertainty=False):
 def associate_trend(rows, window=5):
     d = rows[(rows.category == "Associate") & rows.decided]
     fig = canvas("Year" if window == 1 else "Window ending in", "Associate win rate", 320, True)
+    peak = 10
     for fmt, sub in d.groupby("format"):
         annual = m.rates(sub, ["year"], upset=True).set_index("year")[["n", "wins"]]
         series = annual.reindex(range(sub.year.min(), sub.year.max() + 1), fill_value=0)
         series = series.rolling(window, min_periods=1).sum().reset_index()
         series = m.interval(series, "wins", "n")
+        peak = max(peak, series.rate.max())
         series["start"] = (series.year - window + 1).clip(lower=rows.year.min())
         line(
             fig,
@@ -109,7 +110,7 @@ def associate_trend(rows, window=5):
             "%{customdata[5]}–%{x}<br>%{y:.1f}% · %{customdata[0]} wins in %{customdata[1]} decisions"
             "<br>95% interval %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}",
         )
-    fig.update_yaxes(rangemode="tozero")
+    fig.update_yaxes(range=[-0.1 * peak, 1.1 * peak], zeroline=True, zerolinecolor="#c5d5dc")
     fig.update_xaxes(tickformat="d", dtick=2 if rows.year.nunique() > 14 else 1)
     return fig
 
@@ -119,8 +120,7 @@ def upset(rows):
     fig = canvas("Loss rate against Associates", height=410)
     if d.empty:
         return fig
-    d["sort"] = d.rate.where(d.n >= 10)
-    d = d.sort_values(["sort", "team"], ascending=[False, True])
+    d = d.sort_values(["rate", "team"], ascending=[False, True])
     fig.add_bar(
         y=[f"{r.team}  ·  {r.n}{'*' if r.n < 10 else ''}" for r in d.itertuples()],
         x=d.rate,
@@ -137,18 +137,20 @@ def upset(rows):
 
 
 def opponent(rows, metric):
-    d = m.scoring(rows, ["team", "category"])
+    d = m.scoring(rows[rows.balls > 0], ["team", "category"])
     fig = canvas("", METRICS[metric], 370)
-    for cat in ("Focus nine", "Other Full Member", "Associate"):
+    fig.update_xaxes(categoryorder="category ascending")
+    for cat in ("Full Member", "Associate"):
         sub = d[d.category == cat]
         if not sub.empty:
+            label = cat + "s"
             fig.add_bar(
-                name=cat,
+                name=label,
                 x=sub.team,
                 y=sub[metric],
-                marker_color=COLORS[cat],
+                marker_color=COLORS[label],
                 customdata=data(sub, "n", "faced", "balls", "batter_runs"),
-                hovertemplate="<b>%{x}</b> vs " + cat + "<br>%{y:.2f} · %{customdata[0]} innings"
+                hovertemplate="<b>%{x}</b> vs " + label + "<br>%{y:.2f} · %{customdata[0]} innings"
                 "<br>%{customdata[1]:,} balls faced · %{customdata[2]:,} legal"
                 "<br>%{customdata[3]:,} batter runs<extra></extra>",
             )
@@ -199,23 +201,6 @@ def scatter(rows, reference=None):
     return fig
 
 
-def recovery(rows):
-    fig = canvas("Legal balls since the third wicket", "Mean runs added", 405)
-    for team, sub in m.recoveries(rows).groupby("team"):
-        line(
-            fig,
-            sub,
-            team,
-            "ball",
-            "added",
-            data(sub, "lost", "n", "starts"),
-            "ball %{x}<br>%{y:.1f} runs · %{customdata[0]:.2f} more wickets lost"
-            "<br>%{customdata[1]} of %{customdata[2]} innings still observed",
-        )
-    fig.update_traces(marker_size=4, line_width=2.4)
-    return fig
-
-
 def dependency(rows):
     d = m.dependency(rows)
     fig = canvas("Share of batter runs", height=max(300, len(d) * 28 + 100))
@@ -227,7 +212,7 @@ def dependency(rows):
         ("lower", "8–11", "#e58a4e"),
     ]:
         fig.add_bar(
-            y=d.team + " · " + d.outcome,
+            y=d.team,
             x=d[col],
             name=label,
             orientation="h",
@@ -238,7 +223,7 @@ def dependency(rows):
             hovertemplate="%{y}<br>" + label + " · %{x:.1f}%<br>%{customdata[0]} innings · "
             "%{customdata[1]:,} batter runs<extra></extra>",
         )
-    fig.update_layout(barmode="stack", uniformtext={"minsize": 10, "mode": "hide"})
+    fig.update_layout(barmode="stack", legend_traceorder="normal", uniformtext={"minsize": 10, "mode": "hide"})
     fig.update_xaxes(range=[0, 100], ticksuffix="%")
     fig.update_yaxes(autorange="reversed", showgrid=False)
     return fig

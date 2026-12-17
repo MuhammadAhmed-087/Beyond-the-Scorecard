@@ -13,7 +13,7 @@ SITE = ROOT / "docs"
 FIELDS = """
 match_id date year era format team opponent category venue winner stage tournament edition
 complete_bracket opponent_form decided won runs balls batter_runs faced boundary_runs dots
-top middle lower rr standard innings_id benchmark collapse required_rate wickets_left conceded bowled
+top middle lower rr standard innings_id benchmark required_rate wickets_left conceded bowled
 """.split()
 
 
@@ -32,10 +32,10 @@ def export():
         "columns": FIELDS,
         "appearances": json.loads(rows.to_json(orient="values", double_precision=15)),
     }
-    # Link each phase, recovery and streak record to a single team appearance.
+    # Link each phase and streak record to a single team appearance.
     # Using the row index avoids repeating the match ID and team in every record.
     keys = rows[["match_id", "team"]].reset_index()
-    for table in ("phases", "recovery", "streaks"):
+    for table in ("phases", "streaks"):
         linked = keys.merge(metrics.read(table), on=["match_id", "team"], validate="1:m")
         linked = linked.drop(columns=["match_id", "team"])
         if "phase" in linked:
