@@ -321,18 +321,26 @@ function competition() {
 
   panel(2);
   const [single, fmt] = detail();
-  note(`${fmt} · Labels show losses / decided matches. A 0% loss rate has no visible bar. Lines show 95% Wilson intervals. An asterisk marks fewer than 10 matches.`);
+  note(`${fmt} · Hover over a bar or a zero-rate dot for match results.`);
   const sample = by(associates, "format", fmt);
   const losses = teams(sample).map(team => ({team, ...m.rates(by(sample, "team", team), true)}))
     .sort((a, b) => b.rate - a.rate || a.team.localeCompare(b.team));
-  plot(losses.length ? [{
+  const resultTip = d => `${d.wins} losses in ${d.n} decided matches · ${pct(d.rate)}`;
+  const zero = losses.filter(d => d.rate === 0);
+  const seriesQ2 = losses.length ? [{
     type: "bar", orientation: "h", x: losses.map(d => d.rate),
-    y: losses.map(d => `${d.team} · ${d.wins}/${d.n}${d.n < 10 ? "*" : ""}`),
-    marker: {color: losses.map(d => colors[d.team])}, error_x: errors(losses),
-    hovertext: losses.map(d => `${d.wins} losses in ${d.n} · ${pct(d.rate)}<br>${interval(d)}`),
+    y: losses.map(d => d.team),
+    marker: {color: losses.map(d => colors[d.team])}, showlegend: false,
+    hovertext: losses.map(resultTip),
     hovertemplate: "%{y}<br>%{hovertext}<extra></extra>"
-  }] : [], "Loss rate against Associates", "", {height: 410,
-    xaxis: {showgrid: true, ticksuffix: "%", rangemode: "tozero"},
+  }] : [];
+  if (zero.length) seriesQ2.push({
+    type: "scatter", mode: "markers", x: zero.map(d => d.rate), y: zero.map(d => d.team),
+    marker: {size: 9, color: zero.map(d => colors[d.team])}, showlegend: false,
+    hovertext: zero.map(resultTip), hovertemplate: "%{y}<br>%{hovertext}<extra></extra>"
+  });
+  plot(seriesQ2, "Loss rate against Associates", "", {height: 410,
+    xaxis: {showgrid: true, ticksuffix: "%", range: [-1, Math.min(101, (losses[0]?.rate || 10) * 1.08)]},
     yaxis: {autorange: "reversed", showgrid: false}});
 
   panel(3);

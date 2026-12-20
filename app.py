@@ -168,10 +168,7 @@ def competition(rows):
         plot(c.associate_trend(rows), 1)
     single, fmt = detail_format(rows, "Format for Q2 and Q3")
     with panel(2):
-        st.caption(
-            f"{fmt} · Labels show losses / decided matches. A 0% loss rate has no visible bar. Lines show 95% Wilson intervals. "
-            "An asterisk marks fewer than 10 matches."
-        )
+        st.caption(f"{fmt} · Hover over a bar or a zero-rate dot for match results.")
         plot(c.upset(single), 2)
     with panel(3):
         metric = metric_choice(["strike", "boundary", "dot"], "approach")

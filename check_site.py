@@ -68,7 +68,7 @@ def verify(page, url):
         losses = m.rates(sample[sample.category.eq("Associate")], ["team"], upset=True)
         losses = losses.sort_values(["rate", "team"], ascending=[False, True])
         bars = chart(2)[0]
-        assert [label.split(" · ")[0] for label in bars["y"]] == losses.team.tolist()
+        assert bars["y"] == losses.team.tolist()
         for rate, expected in zip(bars["x"], losses.rate, strict=True):
             check(rate, expected)
         grouped = m.scoring(sample[sample.balls > 0], ["team", "category"]).set_index(["team", "category"])

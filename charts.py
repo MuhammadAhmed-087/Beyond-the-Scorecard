@@ -121,18 +121,23 @@ def upset(rows):
     if d.empty:
         return fig
     d = d.sort_values(["rate", "team"], ascending=[False, True])
+    hover = "%{y}<br>%{customdata[0]} losses in %{customdata[1]} decided matches · %{x:.1f}%<extra></extra>"
     fig.add_bar(
-        y=[f"{r.team}  ·  {r.wins}/{r.n}{'*' if r.n < 10 else ''}" for r in d.itertuples()],
+        y=d.team,
         x=d.rate,
         orientation="h",
         marker_color=[COLORS[t] for t in d.team],
-        error_x=error(d),
-        customdata=data(d, "wins", "n", "low", "high", "sample"),
-        hovertemplate="%{y}<br>%{customdata[0]} losses in %{customdata[1]} · %{x:.1f}%"
-        "<br>95% interval %{customdata[2]:.1f}–%{customdata[3]:.1f}%<br>%{customdata[4]}<extra></extra>",
+        showlegend=False, customdata=data(d, "wins", "n"), hovertemplate=hover,
     )
+    zero = d[d.rate == 0]
+    if not zero.empty:
+        fig.add_scatter(
+            x=zero.rate, y=zero.team, mode="markers", showlegend=False,
+            marker={"size": 9, "color": [COLORS[t] for t in zero.team]},
+            customdata=data(zero, "wins", "n"), hovertemplate=hover,
+        )
     fig.update_yaxes(autorange="reversed", showgrid=False)
-    fig.update_xaxes(range=[0, min(103, d.high.max() + 6)], ticksuffix="%", showgrid=True, gridcolor=GRID)
+    fig.update_xaxes(range=[-1, min(101, (d.rate.max() or 10) * 1.08)], ticksuffix="%", showgrid=True, gridcolor=GRID)
     return fig
 
 
