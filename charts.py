@@ -17,7 +17,7 @@ METRICS = {
     "wicket_rate": "Wickets per 100 legal balls",
 }
 QUESTIONS = {
-    1: "Are Associate teams closing the gap?",
+    1: "Are Associate teams closing the gap against full member nations?",
     2: "Who loses most often to Associates?",
     3: "How does batting change with the opponent?",
     4: "Which teams combine pace with consistency?",
@@ -91,7 +91,7 @@ def line(fig, d, name, x, y, custom, hover, uncertainty=False):
 
 def associate_trend(rows):
     d = rows[(rows.category == "Associate") & rows.decided]
-    fig = canvas("5-year window ending in", "Associate win rate", 320, True)
+    fig = canvas("5-year window ending in", "winrate against full member nations", 320, True)
     peak = 10
     for fmt, sub in d.groupby("format"):
         annual = m.rates(sub, ["year"], upset=True).set_index("year")[["n", "wins"]]

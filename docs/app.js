@@ -328,7 +328,7 @@ function competition() {
   });
   // Leave room below zero for markers, even when every win rate is zero.
   const peak = Math.max(10, ...trend.flatMap(trace => trace.y));
-  plot(trend, "5-year window ending in", "Associate win rate", {
+  plot(trend, "5-year window ending in", "winrate against full member nations", {
     height: 320, xaxis: {tickformat: "d", dtick: narrow.matches ? 4 : 2},
     yaxis: {range: [-0.1 * peak, 1.1 * peak], ticksuffix: "%", zeroline: true, zerolinecolor: "#c5d5dc"}
   });
@@ -630,7 +630,7 @@ function navigate() {
 }
 
 async function start() {
-  const response = await fetch("data.json");
+  const response = await fetch("data.json?v=q1-label");
   if (!response.ok || !window.Plotly) throw new Error("Missing chart or data file");
   data = await response.json();
   full = m.unpack(data);
