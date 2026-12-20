@@ -20,7 +20,8 @@ button {border: 0; background: transparent; padding: 0}
 .skip {position: fixed; top: -5rem; z-index: 9; background: white; padding: 12px}
 .skip:focus {top: 0}
 aside {position: fixed; inset: 0 auto 0 0; overflow-y: auto; width: var(--rail); z-index: 5;
-  padding: 30px 20px; background: white; border-right: 1px solid var(--line); scrollbar-width: thin}
+  padding: 18px 16px; background: white; border-right: 1px solid var(--line); scrollbar-width: none}
+aside::-webkit-scrollbar {display:none}
 .brand {display: flex; align-items: center; gap: 13px; font-size: 22px; font-weight: 750;
   letter-spacing: -.7px; line-height: 1.08; margin: 0 6px 32px}
 .eyebrow {color: #527081; font-size: 11px; font-weight: 700; letter-spacing: 1.65px; text-transform: uppercase}
@@ -34,7 +35,8 @@ nav a[aria-current] {color: #00685c; font-weight: 700; background: var(--mint)}
 .filter-heading, .resources a, .inline {display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap}
 .reset {color: var(--green); font-size: 13px; font-weight: 650}
 .reset:hover, .resources a:hover {text-decoration: underline}
-#filters {display: grid; gap: 13px; margin: 14px 0 22px}
+#filters {display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; margin: 10px 0 14px}
+#filters .multi {overflow-wrap:anywhere}
 .label, .inline {font-size: 14px; font-weight: 600}
 .label {display: block; margin-bottom: 5px}
 select, input[type=search], .multi summary, .segments {border: 1px solid #cedde0; border-radius: 8px;
@@ -54,8 +56,8 @@ select, input[type=search], .multi summary {padding: 8px 10px; max-width: 100%}
 .multi .bulk {display: block; width: 100%; text-align: left; padding: 7px 10px; color: var(--green); font-weight: 600; border-bottom: 1px solid var(--line)}
 .multi .bulk:hover {background: var(--mint)}
 input[type=checkbox] {width: 16px; height: 16px; flex-shrink: 0}
-.years {display: flex; align-items: center; gap: 10px}
-.years select {flex: 1}
+.years {display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 8px}
+.years select {width:100%;min-width:0}
 .segments {display: flex; padding: 3px; width: fit-content; flex-wrap: wrap; gap: 2px}
 .segments button {padding: 5px 14px; font-weight: 550; border-radius: 5px; flex: auto}
 .segments button:hover {background: #f1f6f6}
@@ -139,6 +141,19 @@ footer {text-align: center; padding: 18px 0}
 }
 .brand-home,.home-link {text-decoration:none}
 .home-link {display:inline-block;margin:0 0 16px;color:var(--green);font-weight:600}
+@media(max-height:1000px) {
+  aside {padding-block:12px}
+  aside .brand {margin-bottom:8px}
+  aside .home-link {margin-bottom:6px}
+  aside nav {margin-block:4px 8px;gap:0}
+  aside nav a {padding-block:3px}
+  aside .filter-heading, aside .resources {padding-top:8px}
+  aside .resources {gap:4px}
+  #filters {gap:4px;margin-block:6px 8px}
+  #filters .label {margin-bottom:2px}
+  #filters select, #filters .multi summary {padding-block:5px}
+  #show {margin-bottom:6px;padding-block:7px}
+}
 header:after {display:none}
 header {padding-right:clamp(155px,22vw,310px)}
 #section-scene {position:absolute;inset:50% 0 auto auto;transform:translateY(-50%);width:clamp(150px,22vw,300px);height:auto;pointer-events:none}
