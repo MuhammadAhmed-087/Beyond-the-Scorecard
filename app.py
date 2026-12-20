@@ -134,7 +134,7 @@ def panel(number):
 
 def plot(fig, key, title):
     if fig.data:
-        st.subheader(title)
+        st.subheader(title, text_alignment="center")
         st.plotly_chart(
             fig,
             theme=None,
