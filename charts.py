@@ -89,17 +89,17 @@ def line(fig, d, name, x, y, custom, hover, uncertainty=False):
     )
 
 
-def associate_trend(rows, window=5):
+def associate_trend(rows):
     d = rows[(rows.category == "Associate") & rows.decided]
-    fig = canvas("Year" if window == 1 else "Window ending in", "Associate win rate", 320, True)
+    fig = canvas("5-year window ending in", "Associate win rate", 320, True)
     peak = 10
     for fmt, sub in d.groupby("format"):
         annual = m.rates(sub, ["year"], upset=True).set_index("year")[["n", "wins"]]
         series = annual.reindex(range(sub.year.min(), sub.year.max() + 1), fill_value=0)
-        series = series.rolling(window, min_periods=1).sum().reset_index()
+        series = series.rolling(5, min_periods=1).sum().reset_index()
         series = m.interval(series, "wins", "n")
         peak = max(peak, series.rate.max())
-        series["start"] = (series.year - window + 1).clip(lower=rows.year.min())
+        series["start"] = (series.year - 4).clip(lower=rows.year.min())
         line(
             fig,
             series,
@@ -122,7 +122,7 @@ def upset(rows):
         return fig
     d = d.sort_values(["rate", "team"], ascending=[False, True])
     fig.add_bar(
-        y=[f"{r.team}  ·  {r.n}{'*' if r.n < 10 else ''}" for r in d.itertuples()],
+        y=[f"{r.team}  ·  {r.wins}/{r.n}{'*' if r.n < 10 else ''}" for r in d.itertuples()],
         x=d.rate,
         orientation="h",
         marker_color=[COLORS[t] for t in d.team],

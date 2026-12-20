@@ -30,7 +30,6 @@ def reset(year_range):
         "format": "Both",
         "years": year_range,
         "detail": "ODI",
-        "window": "5-year rolling",
         "paired": False,
         "strong": False,
         "stage": "Both",
@@ -166,12 +165,11 @@ def metric_choice(options, key):
 
 def competition(rows):
     with panel(1):
-        window = choose("Time window", ["5-year rolling", "Annual"], "window", label_visibility="collapsed")
-        plot(c.associate_trend(rows, 5 if window == "5-year rolling" else 1), 1)
+        plot(c.associate_trend(rows), 1)
     single, fmt = detail_format(rows, "Format for Q2 and Q3")
     with panel(2):
         st.caption(
-            f"{fmt} · Counts beside teams show decided matches. Lines show 95% Wilson intervals. "
+            f"{fmt} · Labels show losses / decided matches. A 0% loss rate has no visible bar. Lines show 95% Wilson intervals. "
             "An asterisk marks fewer than 10 matches."
         )
         plot(c.upset(single), 2)

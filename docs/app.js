@@ -43,7 +43,7 @@ function reset() {
   state = {
     format: "Both", start: years[0], end: years.at(-1), detail: "ODI",
     team: [], opponent: [], venue: [], tournament: [], edition: [],
-    window: "5-year rolling", approach: "strike", era: "All years",
+    approach: "strike", era: "All years",
     phase: "All", phaseMetric: "run_rate", order: "Both innings", radar: null,
     evolution: "boundary", paired: false, strong: false, stage: "Both"
   };
@@ -300,14 +300,13 @@ function bar(name, x, y, text) {
 
 function competition() {
   panel(1);
-  segments(pagePanel, "window", "Time window", ["5-year rolling", "Annual"]);
   const associates = m.decided(by(rows, "category", "Associate"));
   const trend = m.unique(associates, "format").map(fmt => {
     const sample = by(associates, "format", fmt);
     const yearList = m.unique(sample, "year");
     const points = [];
     for (let year = yearList[0]; year <= yearList.at(-1); year++) {
-      const start = Math.max(year - (state.window === "Annual" ? 0 : 4), rows[0].year);
+      const start = Math.max(year - 4, rows[0].year);
       const d = m.rates(sample.filter(r => r.year >= start && r.year <= year), true);
       points.push({year, ...d, tip: `${start}–${year} · ${label(d)}<br>${interval(d)}`});
     }
@@ -315,20 +314,20 @@ function competition() {
   });
   // Leave room below zero for markers, even when every win rate is zero.
   const peak = Math.max(10, ...trend.flatMap(trace => trace.y));
-  plot(trend, state.window === "Annual" ? "Year" : "Window ending in", "Associate win rate", {
+  plot(trend, "5-year window ending in", "Associate win rate", {
     height: 320, xaxis: {tickformat: "d", dtick: narrow.matches ? 4 : 2},
     yaxis: {range: [-0.1 * peak, 1.1 * peak], ticksuffix: "%", zeroline: true, zerolinecolor: "#c5d5dc"}
   });
 
   panel(2);
   const [single, fmt] = detail();
-  note(`${fmt} · Counts show decided matches. Lines show 95% Wilson intervals. An asterisk marks fewer than 10 matches.`);
+  note(`${fmt} · Labels show losses / decided matches. A 0% loss rate has no visible bar. Lines show 95% Wilson intervals. An asterisk marks fewer than 10 matches.`);
   const sample = by(associates, "format", fmt);
   const losses = teams(sample).map(team => ({team, ...m.rates(by(sample, "team", team), true)}))
     .sort((a, b) => b.rate - a.rate || a.team.localeCompare(b.team));
   plot(losses.length ? [{
     type: "bar", orientation: "h", x: losses.map(d => d.rate),
-    y: losses.map(d => `${d.team} · ${d.n}${d.n < 10 ? "*" : ""}`),
+    y: losses.map(d => `${d.team} · ${d.wins}/${d.n}${d.n < 10 ? "*" : ""}`),
     marker: {color: losses.map(d => colors[d.team])}, error_x: errors(losses),
     hovertext: losses.map(d => `${d.wins} losses in ${d.n} · ${pct(d.rate)}<br>${interval(d)}`),
     hovertemplate: "%{y}<br>%{hovertext}<extra></extra>"
