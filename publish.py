@@ -164,7 +164,7 @@ def figures():
         7: c.chase(odi),
         8: c.scatter(odi),
         9: c.phases(short, "run_rate", 0),
-        10: c.radar(m.profile(t, t), ["Australia", "India", "Pakistan"]),
+        10: c.profile_grid(m.profile(t, t), ["Australia", "India", "Pakistan"]),
         11: c.evolution(t, "boundary"),
         12: c.dumbbell(m.tournament(short)),
     }
@@ -175,15 +175,13 @@ def render(page):
     page.add_script_tag(content=get_plotlyjs())
     images = {}
     for q, fig in figures().items():
-        height = {5: 390, 10: 410}.get(q, 340)
+        height = 390 if q == 5 else 340
         fig.update_layout(width=855, height=height, font_size=15, legend_font_size=14)
         if q == 3:
             fig.update_xaxes(tickangle=-30, tickfont_size=13)
         if q == 5:
             fig.update_yaxes(tickfont_size=13)
             fig.update_traces(textfont_size=11, textangle=0)
-        if q == 10:
-            fig.update_layout(margin_t=62)
         encoded = page.evaluate(
             """async spec => {
             const el = document.querySelector('#chart')

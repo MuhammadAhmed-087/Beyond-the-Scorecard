@@ -285,47 +285,24 @@ def chase(rows):
     return fig
 
 
-def radar(profiles, teams):
-    fig = canvas(height=465)
-    axes = [f"{fmt} {stat.lower()}" for fmt in ("ODI", "T20I") for stat in ("Batting", "Bowling", "Wins")]
-    values = profiles[profiles.team.isin(teams)]
-    if values.empty:
+def profile_grid(profiles, teams):
+    selected = profiles[profiles.team.isin(teams)].sort_values(["team", "format"])
+    fig = canvas(height=60 + max(2, len(selected)) * 36)
+    if selected.empty:
         return fig
-    for team, group in values.groupby("team"):
-        stats, details = [], []
-        for _, row in group.sort_values("format").iterrows():
-            for metric in ("Batting", "Bowling", "Wins"):
-                stats.append(row[metric + " index"])
-                details.append([row[metric], row.decided, row.balls, row.bowled])
-        fig.add_scatterpolar(
-            name=team,
-            theta=axes + axes[:1],
-            r=stats + stats[:1],
-            line_color=COLORS[team],
-            mode="lines+markers",
-            customdata=details + details[:1],
-            hovertemplate="<b>" + team + "</b> · %{theta}<br>Index %{r:.1f} · raw %{customdata[0]:.2f}"
-            "<br>%{customdata[1]} decisions · %{customdata[2]:,} legal balls batted"
-            "<br>%{customdata[3]:,} bowled<extra></extra>",
-        )
-    fig.add_scatterpolar(
-        name="Cohort mean",
-        theta=axes + axes[:1],
-        r=[100] * 7,
-        line_dash="dot",
-        line_color="#6c8190",
-        mode="lines",
-        hoverinfo="skip",
+    measures = ["Batting", "Bowling", "Wins"]
+    details = [[[row[m], row.decided] for m in measures] for _, row in selected.iterrows()]
+    fig.add_heatmap(
+        x=measures, y=selected.team + " · " + selected.format,
+        z=selected[[m + " index" for m in measures]].to_numpy(),
+        customdata=details, texttemplate="%{z:.1f}", textfont={"size": 14, "color": NAVY},
+        zmin=60, zmax=140, colorscale=[[0, "#f2be9c"], [0.5, "#f3f6f6"], [1, "#86cabc"]],
+        showscale=False, xgap=3, ygap=3,
+        hovertemplate="<b>%{y} · %{x}</b><br>Index %{z:.1f}<br>Raw rate %{customdata[0]:.2f}"
+                      "<br>%{customdata[1]} decisions<extra></extra>",
     )
-    fig.update_layout(
-        polar={
-            "bgcolor": "white",
-            "radialaxis": {"gridcolor": GRID, "rangemode": "tozero", "angle": 90},
-            "angularaxis": {"gridcolor": GRID, "direction": "clockwise"},
-        },
-        margin={"t": 50, "l": 70, "r": 70, "b": 36},
-        legend_y=1.1,
-    )
+    fig.update_xaxes(side="top")
+    fig.update_yaxes(autorange="reversed", type="category", showgrid=False)
     return fig
 
 

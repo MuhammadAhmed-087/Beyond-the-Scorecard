@@ -487,21 +487,24 @@ function adaptation() {
     }
     state.radar = state.radar.filter(t => names.includes(t));
     multi(pagePanel, "radar", "Compare teams", "Select teams", names);
-    const theta = ["ODI batting", "ODI bowling", "ODI wins", "T20I batting", "T20I bowling", "T20I wins", "ODI batting"];
-    const series = state.radar.map(team => {
-      const values = [...profiles[team], profiles[team][0]];
-      return {
-        type: "scatterpolar", name: team, theta, r: values.map(d => d.index),
-        mode: "lines+markers", line: {color: colors[team]},
-        text: values.map(d => `Index ${fixed(d.index)} · Raw ${fixed(d.value, 2)}<br>${d.n} decisions`),
-        hovertemplate: `<b>${team}</b> · %{theta}<br>%{text}<extra></extra>`
-      };
-    });
-    if (series.length) series.push({type: "scatterpolar", name: "Cohort mean", theta, r: theta.map(() => 100),
-      mode: "lines", line: {dash: "dot", color: "#6c8190"}, hoverinfo: "skip"});
-    plot(series, "", "", {height: narrow.matches ? 395 : 470,
-      polar: {radialaxis: {rangemode: "tozero", angle: 90}, angularaxis: {direction: "clockwise"}},
-      margin: {t: 60, l: 74, r: 74, b: 30}, legend: {orientation: "h", y: 1.1, yanchor: "bottom"}});
+    const labels = [], scores = [], details = [];
+    for (const team of [...state.radar].sort()) {
+      for (const [i, fmt] of ["ODI", "T20I"].entries()) {
+        const metrics = profiles[team].slice(i * 3, i * 3 + 3);
+        labels.push(team + " · " + fmt);
+        scores.push(metrics.map(d => d.index));
+        details.push(metrics.map(d => [d.value, d.n]));
+      }
+    }
+    if (labels.length) {
+      plot([{type: "heatmap", x: ["Batting", "Bowling", "Wins"], y: labels, z: scores,
+        customdata: details, texttemplate: "%{z:.1f}", textfont: {size: 14, color: navy},
+        zmin: 60, zmax: 140, colorscale: [[0, "#f2be9c"], [0.5, "#f3f6f6"], [1, "#86cabc"]],
+        showscale: false, xgap: 3, ygap: 3,
+        hovertemplate: "<b>%{y} · %{x}</b><br>Index %{z:.1f}<br>Raw rate %{customdata[0]:.2f}<br>%{customdata[1]} decisions<extra></extra>"
+      }], "", "", {height: 60 + labels.length * 36, xaxis: {side: "top"},
+        yaxis: {autorange: "reversed", type: "category", showgrid: false}});
+    } else note("Select teams to compare.", "notice");
     note(`100 marks the ${teams(full).length}-team mean for each format. Higher scores mean faster batting, fewer runs conceded per over or a higher win rate. Minimum 10 decisions per format.`);
   }
 
