@@ -158,3 +158,5 @@ header:after {display:none}
 header {padding-right:clamp(155px,22vw,310px)}
 #section-scene {position:absolute;inset:50% 0 auto auto;transform:translateY(-50%);width:clamp(150px,22vw,300px);height:auto;pointer-events:none}
 @media(max-width:610px){header {padding-right:108px}#section-scene{width:112px}}
+
+section .chart-title {margin:18px 0 0;font-size:16px;line-height:1.4;font-weight:650}

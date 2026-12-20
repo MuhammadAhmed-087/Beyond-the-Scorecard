@@ -132,8 +132,9 @@ def panel(number):
         yield
 
 
-def plot(fig, key):
+def plot(fig, key, title):
     if fig.data:
+        st.subheader(title)
         st.plotly_chart(
             fig,
             theme=None,
@@ -165,15 +166,15 @@ def metric_choice(options, key):
 
 def competition(rows):
     with panel(1):
-        plot(c.associate_trend(rows), 1)
+        plot(c.associate_trend(rows), 1, "Associate win rate against Full Members over five-year windows")
     single, fmt = detail_format(rows, "Format for Q2 and Q3")
     with panel(2):
         st.caption(f"{fmt} · Hover over a bar or a zero-rate dot for match results.")
-        plot(c.upset(single), 2)
+        plot(c.upset(single), 2, f"Full Member loss rates against Associates · {fmt}")
     with panel(3):
         metric = metric_choice(["strike", "boundary", "dot"], "approach")
         era = st.selectbox("Five-year era", ["All years", *sorted(single.era.unique())], key="era")
-        plot(c.opponent(single if era == "All years" else single[single.era == era], metric), 3)
+        plot(c.opponent(single if era == "All years" else single[single.era == era], metric), 3, f"{c.METRICS[metric]} against Full Members and Associates · {fmt}")
         st.caption(
             f"{fmt} · Membership on the match date. Boundary share uses batter runs. "
             "Dot rate uses legal balls with zero team runs."
@@ -187,18 +188,18 @@ def batting(rows, full):
             f"{fmt} · Further left means more consistent. The dotted lines show the full cohort’s "
             "mean values in this format. Minimum 10 innings."
         )
-        plot(c.scatter(single, full[full.format == fmt]), 4)
+        plot(c.scatter(single, full[full.format == fmt]), 4, f"Average innings run rate and variability by team · {fmt}")
     with panel(5):
         st.caption(
             f"{fmt} · Wins only. Batting positions follow first appearance at either end. Shares exclude extras."
         )
-        plot(c.dependency(single), 5)
+        plot(c.dependency(single), 5, f"Share of batter runs by batting position in wins · {fmt}")
 
 
 def pressure(rows):
     with panel(6):
         phase = choose("Innings phase", ["All", *PHASES], "phase", label_visibility="collapsed")
-        plot(c.pressure(rows, phase), 6)
+        plot(c.pressure(rows, phase), 6, "Wicket probability by preceding dot-ball streak")
         st.caption(
             "Wicket on the next legal delivery. Any scoring ball resets the streak, including wides "
             "and no-balls. Lines at points show 95% Wilson intervals."
@@ -210,7 +211,7 @@ def pressure(rows):
             f"{fmt} · Win rate after over {checkpoint} in {single.required_rate.count():,} ongoing chases. "
             "Darker cells indicate more wins. Blank cells have no matches. * Fewer than 10 chases."
         )
-        plot(c.chase(single), 7)
+        plot(c.chase(single), 7, f"Chase win rate by required run rate and wickets left · {fmt}")
         st.caption("Only decided, standard-length games with a consistent target and over count qualify.")
 
 
@@ -222,11 +223,11 @@ def tactics(rows):
             "five-year format mean at its ground when at least 20 games are available, "
             "otherwise the format and era mean. Minimum 10 defenses."
         )
-        plot(c.scatter(single), 8)
+        plot(c.scatter(single), 8, f"Defense win rate for below-benchmark totals · {fmt}")
     with panel(9):
         metric = metric_choice(["run_rate", "wicket_rate", "dot"], "phase_metric")
         which = choose("Innings", ["Both innings", "First", "Second"], "order")
-        plot(c.phases(single, metric, ["Both innings", "First", "Second"].index(which)), 9)
+        plot(c.phases(single, metric, ["Both innings", "First", "Second"].index(which)), 9, f"{c.METRICS[metric]} by innings phase in wins and losses · {fmt}")
         st.caption(
             "Opening, middle and death overs cover "
             + ("1–10, 11–40 and 41–50 in ODIs." if fmt == "ODI" else "1–6, 7–15 and 16–20 in T20Is.")
@@ -244,14 +245,14 @@ def adaptation(rows, full):
                 :3
             ]
             teams = st.multiselect("Compare teams", options, default=defaults, key="radar")
-            plot(c.radar(profiles, teams), 10)
+            plot(c.radar(profiles, teams), 10, "ODI and T20I batting, bowling and win indices")
             st.caption(
                 f"100 marks the {len(TEAMS)}-team mean for each format. Higher scores mean faster batting, "
                 "fewer runs conceded per over or a higher win rate. Minimum 10 decisions per format."
             )
     with panel(11):
         metric = metric_choice(["boundary", "dot", "run_rate"], "evolution")
-        plot(c.evolution(rows, metric), 11)
+        plot(c.evolution(rows, metric), 11, f"Annual {c.METRICS[metric].lower()} by format")
         st.caption(
             "Annual rates pool the selected teams’ batting innings. Early and partial years can be sparse."
         )
@@ -272,17 +273,16 @@ def tournaments(rows, full):
             f"{fmt} · The performance drop index is group win percentage minus knockout win "
             "percentage. Positive values mean fewer wins in knockouts. * Fewer than 10 decisions in either stage."
         )
-        plot(c.dumbbell(summary), 12)
+        plot(c.dumbbell(summary), 12, f"Group and knockout win rates by team · {fmt}")
         if not summary.empty:
             scores = summary[["team", "Group", "Group n", "Knockout", "Knockout n", "Drop"]].copy()
             scores.columns = ["Team", "Group %", "Group games", "Knockout %", "Knockout games", "Drop (pp)"]
             st.dataframe(scores.round(1), hide_index=True)
-        st.subheader("Stage conversion")
         stage = choose("Stage", ["Both", "Semi-final", "Final"], "stage")
         subset = summary.copy()
         if stage != "Both":
             subset["Final" if stage == "Semi-final" else "Semi-final"] = float("nan")
-        plot(c.conversion(subset), "12b")
+        plot(c.conversion(subset), "12b", f"{'Semi-final and final' if stage == 'Both' else stage} win rates by team · {fmt}")
         st.caption("Labels show wins / decided matches. A missing bar means no decisions in that stage.")
         st.subheader("Knockout qualification")
         # Use whole editions for each selected entrant, even under venue or opponent filters.

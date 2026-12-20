@@ -262,9 +262,13 @@ function table(columns, records) {
   }
 }
 
-function plot(series, x = "", y = "", options = {}) {
+function plot(title, series, x = "", y = "", options = {}) {
   if (!series.length) return note("No qualifying observations. Try a wider selection.", "notice");
+  const heading = el(pagePanel, "h3", title, "chart-title");
   const div = el(pagePanel, "div", null, "chart");
+  heading.id = pagePanel.id + "-title-" + pagePanel.querySelectorAll(".chart").length;
+  div.setAttribute("role", "group");
+  div.setAttribute("aria-labelledby", heading.id);
   const dark = document.documentElement.dataset.theme === "dark";
   const background = dark ? "#182b30" : "white";
   const grid = dark ? "#3b565b" : "#e4ebed";
@@ -328,7 +332,7 @@ function competition() {
   });
   // Leave room below zero for markers, even when every win rate is zero.
   const peak = Math.max(10, ...trend.flatMap(trace => trace.y));
-  plot(trend, "5-year window ending in", "winrate against full member nations", {
+  plot(`Associate win rate against Full Members over five-year windows`, trend, "5-year window ending in", "winrate against full member nations", {
     height: 320, xaxis: {tickformat: "d", dtick: narrow.matches ? 4 : 2},
     yaxis: {range: [-0.1 * peak, 1.1 * peak], ticksuffix: "%", zeroline: true, zerolinecolor: "#c5d5dc"}
   });
@@ -353,7 +357,7 @@ function competition() {
     marker: {size: 9, color: zero.map(d => colors[d.team])}, showlegend: false,
     hovertext: zero.map(resultTip), hovertemplate: "%{y}<br>%{hovertext}<extra></extra>"
   });
-  plot(seriesQ2, "Loss rate against Associates", "", {height: 410,
+  plot(`Full Member loss rates against Associates · ${fmt}`, seriesQ2, "Loss rate against Associates", "", {height: 410,
     xaxis: {showgrid: true, ticksuffix: "%", range: [-1, Math.min(101, (losses[0]?.rate || 10) * 1.08)]},
     yaxis: {autorange: "reversed", showgrid: false}});
 
@@ -372,7 +376,7 @@ function competition() {
     series.push(bar(category + "s", names, measures.map(d => d[state.approach]),
       measures.map(d => `${fixed(d[state.approach], 2)} · ${d.n} innings<br>${number(d.balls)} legal balls · ${number(d.runs)} batter runs`)));
   }
-  plot(series, "", data.measures[state.approach], {
+  plot(`${data.measures[state.approach]} against Full Members and Associates · ${fmt}`, series, "", data.measures[state.approach], {
     height: narrow.matches ? 415 : 370,
     xaxis: {categoryorder: "category ascending", tickangle: narrow.matches ? -55 : "auto"}
   });
@@ -398,7 +402,7 @@ function batting() {
   const ref = m.identity(by(full, "format", fmt));
   const x = m.sum(ref, "std") / ref.length, y = m.sum(ref, "mean") / ref.length;
   const guide = {type: "line", line: {color: "#849ba8", dash: "dot"}, layer: "below"};
-  plot(dots(m.identity(single), false), "Run rate variability (standard deviation)", "Mean innings run rate", {
+  plot(`Average innings run rate and variability by team · ${fmt}`, dots(m.identity(single), false), "Run rate variability (standard deviation)", "Mean innings run rate", {
     height: narrow.matches ? 510 : 425, shapes: [
       {...guide, x0: x, x1: x, y0: 0, y1: 1, yref: "paper"},
       {...guide, y0: y, y1: y, x0: 0, x1: 1, xref: "paper"}
@@ -420,7 +424,7 @@ function batting() {
       hovertext: results.map(r => `${r.matches.length} innings · ${number(r.runs)} batter runs`),
       hovertemplate: `%{y}<br>${name} · %{x:.1f}%<br>%{hovertext}<extra></extra>`
     }));
-  plot(results.length ? series : [], "Share of batter runs", "", {
+  plot(`Share of batter runs by batting position in wins · ${fmt}`, results.length ? series : [], "Share of batter runs", "", {
     height: Math.max(300, results.length * 28 + 100), barmode: "stack",
     legend: {orientation: "h", y: 1.04, yanchor: "bottom", traceorder: "normal"},
     uniformtext: {minsize: 10, mode: "hide"}, xaxis: {range: [0, 100], ticksuffix: "%"},
@@ -441,7 +445,7 @@ function pressure() {
       pts.map(p => `${fixed(p.rate, 2)}% · ${number(p.wins)} wicket balls in ${number(p.n)}<br>${interval(p)}`)),
       error_y: errors(pts)});
   }
-  plot(lines, "Consecutive dots before delivery", "Wicket probability", {
+  plot(`Wicket probability by preceding dot-ball streak`, lines, "Consecutive dots before delivery", "Wicket probability", {
     xaxis: {tickvals: [0, 1, 2, 3, 4, 5, 6], ticktext: ["0", "1", "2", "3", "4", "5", "6+"]},
     yaxis: {ticksuffix: "%", rangemode: "tozero"}
   });
@@ -452,7 +456,7 @@ function pressure() {
   const n = single.filter(r => r.required_rate != null).length;
   note(`${fmt} · Win rate after over ${fmt === "ODI" ? 40 : 15} in ${number(n)} ongoing chases. Darker cells indicate more wins. An asterisk marks fewer than 10 chases.`);
   const grid = m.chase(single);
-  plot(n ? [{
+  plot(`Chase win rate by required run rate and wickets left · ${fmt}`, n ? [{
     type: "heatmap", x: data.rateBins, y: data.wicketBins, z: grid.map(row => row.map(d => d.rate)),
     zmin: 0, zmax: 100, xgap: 3, ygap: 3, showscale: false, hoverongaps: false,
     colorscale: [[0, "#edf3f5"], [0.25, "#99d8cc"], [0.5, "#36a294"], [0.75, "#006452"], [1, "#003e37"]],
@@ -468,7 +472,7 @@ function bowling() {
   panel(8);
   const [single, fmt] = detail();
   note(`${fmt} · Bubble area represents decided defenses. The benchmark is the five-year format mean at that ground when at least 20 games are available, otherwise the format and era mean. Minimum 10 defenses.`);
-  plot(dots(m.defenses(single), true), "Mean runs relative to benchmark", "Successful defenses", {
+  plot(`Defense win rate for below-benchmark totals · ${fmt}`, dots(m.defenses(single), true), "Mean runs relative to benchmark", "Successful defenses", {
     height: narrow.matches ? 500 : 420, yaxis: {rangemode: "tozero", ticksuffix: "%"}
   });
 
@@ -492,7 +496,7 @@ function bowling() {
       points.map(d => `${fixed(d[state.phaseMetric], 2)} · ${number(d.n)} innings · ${number(d.balls)} legal balls`)),
       texttemplate: "%{y:.2f}", textposition: "auto"});
   }
-  plot(bars, "", data.measures[state.phaseMetric], {xaxis: {categoryorder: "array", categoryarray: data.phaseNames}});
+  plot(`${data.measures[state.phaseMetric]} by innings phase in wins and losses · ${fmt}`, bars, "", data.measures[state.phaseMetric], {xaxis: {categoryorder: "array", categoryarray: data.phaseNames}});
   note("Opening, middle and death overs cover " + (fmt === "ODI" ? "1–10, 11–40 and 41–50 in ODIs." : "1–6, 7–15 and 16–20 in T20Is."));
 }
 
@@ -521,7 +525,7 @@ function adaptation() {
     });
     if (series.length) series.push({type: "scatterpolar", name: "Cohort mean", theta, r: theta.map(() => 100),
       mode: "lines", line: {dash: "dot", color: "#6c8190"}, hoverinfo: "skip"});
-    if (series.length) plot(series, "", "", {height: narrow.matches ? 395 : 470,
+    if (series.length) plot(`ODI and T20I batting, bowling and win indices`, series, "", "", {height: narrow.matches ? 395 : 470,
       polar: {radialaxis: {rangemode: "tozero", angle: 90}, angularaxis: {direction: "clockwise"}},
       margin: {t: 60, l: 74, r: 74, b: 30}, legend: {orientation: "h", y: 1.1, yanchor: "bottom"}});
     else note("Select teams to compare.", "notice");
@@ -539,7 +543,7 @@ function adaptation() {
     lines.push(line(fmt, dates, series.map(d => d[state.evolution]),
       series.map((d, i) => `${dates[i]} · ${fixed(d[state.evolution], 2)}<br>${d.n} innings · ${number(d.balls)} legal balls`)));
   }
-  plot(lines, "Year", data.measures[state.evolution], {xaxis: {tickformat: "d", dtick: narrow.matches ? 4 : 2}});
+  plot(`Annual ${data.measures[state.evolution].toLowerCase()} by format`, lines, "Year", data.measures[state.evolution], {xaxis: {tickformat: "d", dtick: narrow.matches ? 4 : 2}});
   note("Annual rates pool the selected teams’ batting innings. Early and partial years can be sparse.");
 }
 
@@ -562,13 +566,12 @@ function tournaments() {
       text: points.map(d => `${label(d[key])}<br>${interval(d[key])}`),
       hovertemplate: `%{y} · ${name}<br>%{text}<extra></extra>`});
   }
-  plot(series, "Win rate", "", {height: Math.max(260, results.length * 39 + 95),
+  plot(`Group and knockout win rates by team · ${fmt}`, series, "Win rate", "", {height: Math.max(260, results.length * 39 + 95),
     yaxis: {categoryorder: "array", categoryarray: results.map(teamLabel), autorange: "reversed"},
     xaxis: {ticksuffix: "%", range: [-3, 103], showgrid: true}});
   if (results.length) table(["Team", "Group %", "Group games", "Knockout %", "Knockout games", "Drop (pp)"],
     results.map(d => [d.team, fixed(d.groups.rate), d.groups.n, fixed(d.knockouts.rate), d.knockouts.n, fixed(d.drop)]));
 
-  el(pagePanel, "h3", "Stage conversion");
   segments(pagePanel, "stage", "Stage", ["Both", "Semi-final", "Final"]);
   const bars = [];
   for (const stage of ["Semi-final", "Final"]) {
@@ -579,7 +582,7 @@ function tournaments() {
       marker: {color: stage === "Final" ? teal : navy}, textposition: "outside", cliponaxis: false
     });
   }
-  plot(bars, "", "Win rate", {yaxis: {range: [0, 116], dtick: 25, ticksuffix: "%"}});
+  plot(`${state.stage === "Both" ? "Semi-final and final" : state.stage} win rates by team · ${fmt}`, bars, "", "Win rate", {yaxis: {range: [0, 116], dtick: 25, ticksuffix: "%"}});
   note("Labels show wins per decided match. A missing bar means no decisions in that stage.");
   el(pagePanel, "h3", "Knockout qualification");
   note("Uses entire editions for the selected entrants, including group exits. Only complete knockout brackets qualify. The 2024 T20 World Cup is missing one semi-final.");
