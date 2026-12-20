@@ -1,0 +1,28 @@
+.theme-switch {
+  display: inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;
+  font:600 13px/1.3 "Segoe UI",system-ui,sans-serif; color:inherit; background:transparent;
+  border:1px solid #839c98; border-radius:20px; padding:5px 10px; white-space:nowrap;
+}
+.theme-switch::before {content:"";width:12px;height:12px;border:1px solid currentColor;border-radius:50%;background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.theme-switch[aria-pressed=true] {color:#b3efdf;background:#204338}
+.home-tools,.sidebar-tools {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.home-tools {justify-content:flex-end}
+.sidebar-tools {justify-content:space-between;margin-bottom:6px}
+.sidebar-tools .home-link {margin:0}
+html[data-theme=dark] {
+  color-scheme:dark; --ink:#e8f3f1; --muted:#b4c9cb; --green:#83deca;
+  --line:#385155; --mint:#21433d; --surface:#182b30; background:#101e22;
+}
+[data-theme=dark] body {color:var(--ink);background:#101e22}
+[data-theme=dark] :is(aside,.mobile,section,#coverage,#status,#stats div,.skip,.cards a) {
+  background:var(--surface);border-color:var(--line)
+}
+[data-theme=dark] section[aria-labelledby=presentation-title] {background:transparent}
+[data-theme=dark] :is(select,input[type=search],.multi summary,.segments) {background:#142529;border-color:#557074}
+[data-theme=dark] :is(.eyebrow,nav a,.cards small,.cards p,.cards a:after,.section-title span,footer) {color:var(--muted)}
+[data-theme=dark] :is(nav a[aria-current],.multi .active,.notice,th,.cards a:hover) {background:var(--mint);color:var(--ink)}
+[data-theme=dark] :is(nav a:hover,.multi label:hover,.segments button:hover) {background:#294346}
+[data-theme=dark] :is(.segments button[aria-pressed=true],#csv,#show) {background:var(--green);color:#102a25}
+[data-theme=dark] header .eyebrow {color:#9fe2d1}
+[data-theme=dark] .js-plotly-plot .modebar-btn path {fill:#b4c9cb}
+@media(max-width:600px){.home-tools{gap:5px}.home-tools .theme-switch{font-size:12px;padding:4px 7px}}

@@ -17,7 +17,7 @@ const label = d => `${d.wins}/${d.n} · ${pct(d.rate)}`;
 const interval = d => `95% interval ${fixed(d.low)}–${fixed(d.high)}%${d.n < 10 ? "<br>Small sample" : ""}`;
 const teams = rows => m.unique(rows, "team");
 const by = (rows, key, val) => rows.filter(row => row[key] === val);
-const teal = "#00796d", navy = "#203f5d", coral = "#ce532d";
+let teal = "#00796d", navy = "#203f5d", coral = "#ce532d";
 let data, full, rows, page, state, years, stages, colors, pagePanel;
 const narrow = matchMedia("(max-width: 610px)");
 const mobile = matchMedia("(max-width: 900px)");
@@ -265,17 +265,31 @@ function table(columns, records) {
 function plot(series, x = "", y = "", options = {}) {
   if (!series.length) return note("No qualifying observations. Try a wider selection.", "notice");
   const div = el(pagePanel, "div", null, "chart");
+  const dark = document.documentElement.dataset.theme === "dark";
+  const background = dark ? "#182b30" : "white";
+  const grid = dark ? "#3b565b" : "#e4ebed";
   const layout = {
-    height: 340, margin: {t: 12, b: 12, l: 12, r: 16}, paper_bgcolor: "white",
-    plot_bgcolor: "white", font: {family: "Arial, sans-serif", size: narrow.matches ? 11 : 13, color: navy},
+    height: 340, margin: {t: 12, b: 12, l: 12, r: 16}, paper_bgcolor: background,
+    plot_bgcolor: background, font: {family: "Arial, sans-serif", size: narrow.matches ? 11 : 13, color: dark ? "#e8f3f1" : navy},
     hoverlabel: {bgcolor: "#132e42", font: {color: "white", size: 13}},
     legend: {orientation: "h", y: 1.04, yanchor: "bottom", x: 0, itemsizing: "constant"},
     dragmode: false, bargap: 0.28, bargroupgap: 0.06,
     ...options
   };
-  const axis = {automargin: true, fixedrange: true, gridcolor: "#e4ebed", zeroline: false};
+  const axis = {automargin: true, fixedrange: true, gridcolor: grid, zeroline: false};
   layout.xaxis = {...axis, title: {text: x}, showgrid: false, ...options.xaxis};
   layout.yaxis = {...axis, title: {text: y}, ...options.yaxis};
+  if (layout.polar && dark) {
+    layout.polar.bgcolor = background;
+    for (const axis of [layout.polar.angularaxis, layout.polar.radialaxis]) {
+      Object.assign(axis, {gridcolor: grid, linecolor: grid});
+    }
+  }
+  if (dark) {
+    for (const trace of series) {
+      if (trace.error_y) trace.error_y.color = "#acc7c8";
+    }
+  }
   return Plotly.newPlot(div, series, layout, {
     responsive: true, displaylogo: false, displayModeBar: narrow.matches ? false : "hover",
     modeBarButtonsToRemove: ["zoom2d", "pan2d", "select2d", "lasso2d"]
@@ -620,7 +634,20 @@ async function start() {
   if (!response.ok || !window.Plotly) throw new Error("Missing chart or data file");
   data = await response.json();
   full = m.unpack(data);
-  colors = data.colors;
+  function applyChartTheme() {
+    colors = {...data.colors};
+    if (document.documentElement.dataset.theme === "dark") {
+      for (const [name, color] of Object.entries(colors)) {
+        const channels = color.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+        colors[name] = "rgb(" + channels.map(c => Math.round(c + (255 - c) * 0.36)).join(",") + ")";
+      }
+      navy = "#749fc6"; teal = "#45b8a5"; coral = "#f38f69";
+    } else {
+      navy = "#203f5d"; teal = "#00796d"; coral = "#ce532d";
+    }
+  }
+  applyChartTheme();
+  window.addEventListener("themechange", () => { applyChartTheme(); if (state) render(); });
   years = m.unique(full, "year");
   stages = ["Group", ...data.knockouts];
   for (const [slug, name, icon] of sections) {
