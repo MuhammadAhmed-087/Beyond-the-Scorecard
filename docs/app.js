@@ -1,4 +1,5 @@
 import * as m from "./metrics.js";
+import {playScene} from "./scenes.js";
 
 const sections = [
   ["competition", "Global competition", "M12 22a10 10 0 1 0 0-20 10 10 0 1 0 0 20M2 12h20M12 2c-6 5-6 15 0 20 6-5 6-15 0-20"],
@@ -605,6 +606,7 @@ function navigate() {
     filters();
     render();
   } else reset();
+  playScene($("#section-scene"), sections[page][0]);
   window.scrollTo(0, 0);
 }
 

@@ -22,6 +22,8 @@ def verify(page, url):
     page.goto(url, wait_until="load", timeout=90000)
     if page.locator("#status").is_visible():
         print(page.locator("#status").inner_text(), errors)
+    assert page.locator(".cards a").count() == 6
+    page.get_by_role("link", name="Explore the dashboard").click()
     page.locator("#q1 .js-plotly-plot").wait_for()
     full = m.read("team_matches")
     assert set(full.team) == set(TEAMS)

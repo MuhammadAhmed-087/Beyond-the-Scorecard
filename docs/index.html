@@ -1,64 +1,32 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10384a">
-  <meta name="description" content="Explore batting, bowling, pressure and tournament performance across 3,630 men's ODIs and T20Is involving 11 Full Member teams.">
-  <title>Beyond the Scoreboard · International cricket</title>
-  <link rel="icon" href="ball.svg">
-  <link rel="stylesheet" href="site.css">
-  <link rel="preload" href="data.json" as="fetch" crossorigin>
-  <script defer src="plotly.min.js"></script>
-  <script type="module" src="app.js"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#092c32"><title>Beyond the Scoreboard · Cricket analysis</title>
+<meta name="description" content="Explore 12 questions about men's ODI and T20I cricket across 3,630 matches.">
+<link rel="icon" href="ball.svg"><link rel="stylesheet" href="home.css">
+<script>
+function openSectionBookmark() {
+  if (["#competition","#batting","#pressure","#bowling","#adaptation","#tournaments"].includes(location.hash))
+    location.replace("analysis.html" + location.search + location.hash);
+}
+openSectionBookmark();
+window.addEventListener("hashchange", openSectionBookmark);
+</script>
 </head>
 <body>
-  <a class="skip" href="#content">Skip to analysis</a>
-  <div class="mobile">
-    <button id="menu" aria-controls="sidebar" aria-expanded="false">☰ &nbsp; Menu &amp; filters</button>
-    <img src="ball.svg" width="30" height="30" alt="">
-  </div>
-  <div id="scrim" hidden></div>
-  <aside id="sidebar" aria-label="Analysis and filters">
-    <div class="brand">
-      <img src="ball.svg" width="43" height="43" alt="">
-      <span>Beyond the<br>Scoreboard</span>
-      <button id="close" aria-label="Close menu">×</button>
-    </div>
-    <h2 class="eyebrow">Analysis</h2>
-    <nav aria-label="Analysis sections"></nav>
-    <div class="filter-heading">
-      <h2 class="eyebrow">Match filters</h2>
-      <button class="reset" type="button">Reset filters</button>
-    </div>
-    <div id="filters"></div>
-    <button id="show">Show results</button>
-    <div class="resources">
-      <h2 class="eyebrow">Project</h2>
-      <a href="Beyond%20the%20Scoreboard.pdf" target="_blank" rel="noopener">Read report <span>PDF ↗</span></a>
-      <a href="Beyond%20the%20Scoreboard.pptx" download>Download slides <span>PPTX ↓</span></a>
-      <a href="https://github.com/MuhammadAhmed-087/Beyond-the-Scorecard">View source <span>GitHub ↗</span></a>
-    </div>
-  </aside>
-  <main id="content" tabindex="-1">
-    <div id="status" role="status">Loading cricket data…</div>
-    <noscript>Enable JavaScript to use the interactive dashboard, or <a href="Beyond%20the%20Scoreboard.pdf">read the PDF report</a>.</noscript>
-    <header hidden>
-      <div class="pitch"></div>
-      <div class="eyebrow"></div>
-      <h1></h1>
-    </header>
-    <div id="stats" aria-live="polite"></div>
-    <div id="analysis"></div>
-    <details id="coverage" hidden>
-      <summary>Coverage and calculations</summary>
-      <p id="sample"></p>
-      <p>Each selected team contributes one appearance per match. The win rate uses decided appearances, including tie-break winners. Match totals count each fixture once. Runs per over pool legal balls and exclude super overs.</p>
-      <p>Ireland counts as an Associate opponent before 22 June 2017 and as a Full Member from that date. The archives omit Afghanistan. We exclude ICC World XI matches. An asterisk marks fewer than 10 observations. Intervals use the 95% Wilson method.</p>
-      <button id="csv">Download selected team appearances (CSV)</button>
-      <a href="https://github.com/MuhammadAhmed-087/Beyond-the-Scorecard/blob/main/DATA_DICTIONARY.md">Data dictionary ↗</a>
-    </details>
-    <footer>Men’s international cricket &nbsp; · &nbsp; Data from <a href="https://cricsheet.org/downloads/">Cricsheet</a> under <a href="https://opendatacommons.org/licenses/by/1-0/">ODC Attribution 1.0</a></footer>
-  </main>
-</body>
-</html>
+<nav><a class="brand" href="./"><img src="ball.svg" alt="" width="30" height="30"> Beyond the Scoreboard</a><a href="Beyond%20the%20Scoreboard.pdf">Read report ↗</a></nav>
+<main>
+<div class="hero"><div class="copy"><p class="kicker">MEN’S INTERNATIONAL CRICKET</p><h1>Beyond the<br><em>Scoreboard.</em></h1><p class="intro">Explore how 11 Full Members bat, bowl and chase across 3,630 ODIs and T20Is.</p><a class="cta" href="analysis.html#competition">Explore the dashboard <span>→</span></a></div><canvas id="opening" width="660" height="430" aria-hidden="true"></canvas></div>
+<div class="section-title"><h2>Explore by topic</h2><span>12 research questions</span></div>
+<div class="cards">
+<a href="analysis.html#competition"><small>Q1–Q3</small><h3>Global competition</h3><p>Associate wins, upsets and batting by opponent.</p></a>
+<a href="analysis.html#batting"><small>Q4–Q5</small><h3>Batting identity</h3><p>Scoring pace, consistency and the top three.</p></a>
+<a href="analysis.html#pressure"><small>Q6–Q7</small><h3>Pressure &amp; chases</h3><p>Dot-ball streaks and the odds of a successful chase.</p></a>
+<a href="analysis.html#bowling"><small>Q8–Q9</small><h3>Bowling &amp; tactics</h3><p>Defending low totals and winning each phase.</p></a>
+<a href="analysis.html#adaptation"><small>Q10–Q11</small><h3>Adaptability &amp; evolution</h3><p>Team profiles and scoring trends across formats.</p></a>
+<a href="analysis.html#tournaments"><small>Q12</small><h3>Tournament performance</h3><p>Group results, qualification and knockout wins.</p></a>
+</div></main>
+<footer>Match data from <a href="https://cricsheet.org/">Cricsheet</a> · 2002–2026</footer>
+<script type="module">import {playScene} from "./scenes.js"; playScene(document.querySelector("#opening"), "home");</script>
+</body></html>

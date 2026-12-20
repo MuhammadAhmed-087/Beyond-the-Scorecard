@@ -137,3 +137,9 @@ footer {text-align: center; padding: 18px 0}
   .chart {margin-inline: -6px}
   header {padding: 20px 16px}
 }
+.brand-home,.home-link {text-decoration:none}
+.home-link {display:inline-block;margin:0 0 16px;color:var(--green);font-weight:600}
+header:after {display:none}
+header {padding-right:clamp(155px,22vw,310px)}
+#section-scene {position:absolute;inset:50% 0 auto auto;transform:translateY(-50%);width:clamp(150px,22vw,300px);height:auto;pointer-events:none}
+@media(max-width:610px){header {padding-right:108px}#section-scene{width:112px}}
