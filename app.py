@@ -244,7 +244,7 @@ def adaptation(rows, full):
                 :3
             ]
             teams = st.multiselect("Compare teams", options, default=defaults, key="radar")
-            plot(c.profile_grid(profiles, teams), 10)
+            plot(c.radar(profiles, teams), 10)
             st.caption(
                 f"100 marks the {len(TEAMS)}-team mean for each format. Higher scores mean faster batting, "
                 "fewer runs conceded per over or a higher win rate. Minimum 10 decisions per format."

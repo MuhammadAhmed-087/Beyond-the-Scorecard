@@ -133,12 +133,11 @@ def verify(page, url):
     page.locator("#q10 summary").click()
     for team in ["Ireland", "Zimbabwe"]:
         page.locator("#q10").get_by_label(team, exact=True).check()
-    grid = chart(10)[0]
-    assert {"Ireland · ODI", "Zimbabwe · T20I"}.issubset(grid["y"])
-    for label, scores in zip(grid["y"], grid["z"], strict=True):
-        team, fmt = label.split(" · ")
-        for measure, value in zip(grid["x"], scores, strict=True):
-            check(value, profiles.loc[(team, fmt), measure + " index"])
+    assert {"Ireland", "Zimbabwe"}.issubset(line["name"] for line in chart(10))
+    for line in chart(10)[:-1]:
+        for axis, value in zip(line["theta"], line["r"]):
+            fmt, measure = axis.split()
+            check(value, profiles.loc[(line["name"], fmt), measure.title() + " index"])
     trends = m.scoring(full, ["format", "year"]).set_index(["format", "year"])
     for line in chart(11):
         for year, value in zip(line["x"], line["y"]):

@@ -164,7 +164,7 @@ def figures():
         7: c.chase(odi),
         8: c.scatter(odi),
         9: c.phases(short, "run_rate", 0),
-        10: c.profile_grid(m.profile(t, t), ["Australia", "India", "Pakistan"]),
+        10: c.radar(m.profile(t, t), ["Australia", "India", "Pakistan"]),
         11: c.evolution(t, "boundary"),
         12: c.dumbbell(m.tournament(short)),
     }
